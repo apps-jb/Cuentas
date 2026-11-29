@@ -10,7 +10,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#4F46E5">
 <title>Cuentas Julián y Caro</title>
-<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
 <link rel="icon" type="image/png" href="icon-192.png?v=1">
 <style>
@@ -23,7 +22,8 @@
 </style>
 </head>
 <body>
-<div id="msg"><div><div style="font-size:40px">🔒</div><b style="font-size:20px">Cuentas Julián y Caro</b><p id="msg-t"></p><button id="msg-b">Reintentar</button></div></div>
+<div id="msg"><div><div style="font-size:40px">🔒</div><b style="font-size:20px">Cuentas Julián y Caro</b><p id="msg-t"></p><button id="msg-b">Reintentar</button>
+<form id="kf" style="display:none;margin-top:12px"><input id="ki" placeholder="Pega aquí tu clave" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #c7c5f5;border-radius:12px"><button type="submit">Entrar</button></form></div></div>
 
 <!-- Muestra la app de Apps Script a pantalla completa (sin el aviso de Google) y la deja instalar como app.
      Cambia SOLO la línea APP: la URL de tu implementación (la que termina en /exec). La clave NUNCA va aquí: va en tu link (?k=…). -->
@@ -40,14 +40,18 @@
 
   /* deja la clave en la dirección para que "Agregar a pantalla de inicio" abra ya con ella */
   try { if (k && q.get('k') !== k) history.replaceState(null, '', location.pathname + '?k=' + encodeURIComponent(k)); } catch (e) {}
+  /* iPhone: sin manifest, "Agregar a pantalla de inicio" guarda la dirección actual (con ?k=). Android: manifest con la clave. */
+  var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   try {
-    if (k) {
+    if (k && !ios) {
       var base = location.origin + location.pathname.replace(/[^\/]*$/, '');
       var man = { name: 'Cuentas Julián y Caro', short_name: 'Cuentas', lang: 'es', id: base, scope: base,
         start_url: base + '?k=' + encodeURIComponent(k), display: 'standalone', background_color: '#F3F4FA', theme_color: '#4F46E5',
         icons: [{ src: base + 'icon-192.png?v=1', sizes: '192x192', type: 'image/png', purpose: 'any' },
                 { src: base + 'icon-512.png?v=1', sizes: '512x512', type: 'image/png', purpose: 'any' }] };
-      document.querySelector('link[rel=manifest]').href = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: 'application/manifest+json' }));
+      var l = document.createElement('link'); l.rel = 'manifest';
+      l.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(man));
+      document.head.appendChild(l);
     }
   } catch (e) {}
 
@@ -57,7 +61,7 @@
   function aviso(t) { msgT.innerHTML = t; msg.style.display = 'flex'; if (fr) { fr.remove(); fr = null; } }
   function abrir() {
     msg.style.display = 'none';
-    if (!k) { aviso('Abre esta página con tu link personal (el que termina en <b>?k=…</b>).'); document.getElementById('msg-b').style.display = 'none'; return; }
+    if (!k) { aviso('Pega tu clave para entrar. Solo se pide una vez en este aparato.'); document.getElementById('msg-b').style.display = 'none'; document.getElementById('kf').style.display = 'block'; return; }
     if (navigator.onLine === false) { aviso('Sin conexión. Conéctate a internet para ver tus cuentas.'); return; }
     fr = document.createElement('iframe');
     fr.allow = 'clipboard-write; web-share; publickey-credentials-get *; publickey-credentials-create *';
@@ -73,6 +77,14 @@
     try { history.replaceState(null, '', location.pathname + '?k=' + encodeURIComponent(k)); } catch (x) {}
   });
   document.getElementById('msg-b').addEventListener('click', abrir);
+  document.getElementById('kf').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var v = document.getElementById('ki').value.trim().replace(/^.*[?&]k=/, '').split(/[&#\s]/)[0];
+    if (!v) return;
+    k = v; try { localStorage.setItem(KEY, k); } catch (x) {}
+    try { history.replaceState(null, '', location.pathname + '?k=' + encodeURIComponent(k)); } catch (x) {}
+    document.getElementById('kf').style.display = 'none'; abrir();
+  });
   window.addEventListener('online', function () { if (!fr) abrir(); });
   abrir();
 })();
