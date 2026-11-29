@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuentas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#4F46E5">
+<title>Cuentas Julián y Caro</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" href="icon-192.png?v=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #F3F4FA; }
+  iframe { border: 0; position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #F3F4FA; }
+  #msg { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; padding: 24px; text-align: center;
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1e1b4b; }
+  #msg div { max-width: 340px; }
+  #msg button { margin-top: 14px; padding: 12px 22px; font: inherit; font-weight: 700; border: 0; border-radius: 12px; background: #4F46E5; color: #fff; }
+</style>
+</head>
+<body>
+<div id="msg"><div><div style="font-size:40px">🔒</div><b style="font-size:20px">Cuentas Julián y Caro</b><p id="msg-t"></p><button id="msg-b">Reintentar</button></div></div>
+
+<!-- Muestra la app de Apps Script a pantalla completa (sin el aviso de Google) y la deja instalar como app.
+     Cambia SOLO la línea APP: la URL de tu implementación (la que termina en /exec). La clave NUNCA va aquí: va en tu link (?k=…). -->
+<script>
+(function () {
+  var APP = 'https://script.google.com/macros/s/AKfycbyT1w0hY7k1hdKMh5kG7FE6V1Ii-37QZNo41uvlR5gHO_nz4R2osI0rzq0h274hBuWigw/exec';
+  var KEY = 'cjc-k';
+
+  /* clave: del link, o la guardada en este aparato */
+  var q = new URLSearchParams(location.search), k = q.get('k');
+  if (k) k = k.split('?')[0];
+  if (k) { try { localStorage.setItem(KEY, k); } catch (e) {} }
+  else { try { k = localStorage.getItem(KEY); } catch (e) {} }
+
+  /* deja la clave en la dirección para que "Agregar a pantalla de inicio" abra ya con ella */
+  try { if (k && q.get('k') !== k) history.replaceState(null, '', location.pathname + '?k=' + encodeURIComponent(k)); } catch (e) {}
+  try {
+    if (k) {
+      var base = location.origin + location.pathname.replace(/[^\/]*$/, '');
+      var man = { name: 'Cuentas Julián y Caro', short_name: 'Cuentas', lang: 'es', id: base, scope: base,
+        start_url: base + '?k=' + encodeURIComponent(k), display: 'standalone', background_color: '#F3F4FA', theme_color: '#4F46E5',
+        icons: [{ src: base + 'icon-192.png?v=1', sizes: '192x192', type: 'image/png', purpose: 'any' },
+                { src: base + 'icon-512.png?v=1', sizes: '512x512', type: 'image/png', purpose: 'any' }] };
+      document.querySelector('link[rel=manifest]').href = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: 'application/manifest+json' }));
+    }
+  } catch (e) {}
+
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+
+  var msg = document.getElementById('msg'), msgT = document.getElementById('msg-t'), fr = null;
+  function aviso(t) { msgT.innerHTML = t; msg.style.display = 'flex'; if (fr) { fr.remove(); fr = null; } }
+  function abrir() {
+    msg.style.display = 'none';
+    if (!k) { aviso('Abre esta página con tu link personal (el que termina en <b>?k=…</b>).'); document.getElementById('msg-b').style.display = 'none'; return; }
+    if (navigator.onLine === false) { aviso('Sin conexión. Conéctate a internet para ver tus cuentas.'); return; }
+    fr = document.createElement('iframe');
+    fr.allow = 'clipboard-write; web-share; publickey-credentials-get *; publickey-credentials-create *';
+    fr.src = APP + '?k=' + encodeURIComponent(k);
+    document.body.appendChild(fr);
+  }
+  /* la app avisa cuando cambias la clave en Ajustes → Seguridad: se guarda la nueva en este aparato */
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.cjc !== 'clave' || typeof d.k !== 'string' || !/^[a-f0-9]{20,80}$/.test(d.k)) return;
+    if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(e.origin)) return;
+    k = d.k; try { localStorage.setItem(KEY, k); } catch (x) {}
+    try { history.replaceState(null, '', location.pathname + '?k=' + encodeURIComponent(k)); } catch (x) {}
+  });
+  document.getElementById('msg-b').addEventListener('click', abrir);
+  window.addEventListener('online', function () { if (!fr) abrir(); });
+  abrir();
+})();
+</script>
+</body>
+</html>
