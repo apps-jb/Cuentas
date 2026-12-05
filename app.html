@@ -562,6 +562,7 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
       <section class="card c-cambios"><div class="card-head"><h2>Cambios de dólares a pesos</h2></div><div class="tablewrap"><table><thead><tr><th>Fecha</th><th class="r">USD</th><th class="r">Tasa</th><th class="r">TRM</th><th class="r">Diferencia</th></tr></thead><tbody id="d-cambios"></tbody></table></div>
       <div class="muted" style="font-size:.78rem;margin-top:8px;font-weight:600">Diferencia = pesos que recibiste frente a lo que habrías recibido a la TRM.</div></section>
     </div>
+    <section class="card cierre" id="d-sug" aria-label="Sugerencias para mejorar" hidden></section>
   </main>
 
   <main data-view="datos" hidden style="display:flex;flex-direction:column;gap:16px">
@@ -690,7 +691,7 @@ const shiftMes=(m,d)=>{let [y,mm]=m.split("-").map(Number);mm+=d;while(mm<1){mm+
 const mesNombre=m=>MESES_L[+m.slice(5)-1]+" "+m.slice(0,4);
 
 /* 4. ESTADO Y CÁLCULOS */
-const S={verC:new Set(),bols:[],dsel:"",dcat:"",store:null,writable:true,cuentas:[],movs:[],cats:[],config:null,trm:[],trmDays:90,tab:"inicio",accion:"",cat:"",mes:hoy().slice(0,7),dmes:hoy().slice(0,7),dcur:"COP",fcuenta:"",ftipo:"",mview:"cal",cdia:hoy(),mtodo:false,tabla:"movimientos",cmoneda:"COP",editId:null,banco:"",color:"#4F46E5",fx:null};
+const S={verC:new Set(),bols:[],dsel:"",dcat:"",icat:"",store:null,writable:true,cuentas:[],movs:[],cats:[],config:null,trm:[],trmDays:90,tab:"inicio",accion:"",cat:"",mes:hoy().slice(0,7),dmes:hoy().slice(0,7),dcur:"COP",fcuenta:"",ftipo:"",mview:"cal",cdia:hoy(),mtodo:false,tabla:"movimientos",cmoneda:"COP",editId:null,banco:"",color:"#4F46E5",fx:null};
 try{const d=parseInt(localStorage.getItem("trmDays"),10);if(!isNaN(d))S.trmDays=d;const c=localStorage.getItem("dcur");if(c==="USD"||c==="COP")S.dcur=c}catch(e){}
 function trmLast(){return S.trm.length?S.trm[S.trm.length-1]:null}
 function trmHoy(){const l=trmLast();if(l)return l[2];const c=S.config&&S.config.tasas&&S.config.tasas.COP;return c>0?c:null}
@@ -1039,7 +1040,7 @@ function renderDashboard(){
   $("k-in").textContent=fmt(t.i,cur);$("k-out").textContent=fmt(t.g,cur);
   const net=t.i-t.g;$("k-net").textContent=fmt(net,cur);
   const cmp=(a,b)=>b>0?(a>=b?"▲ ":"▼ ")+Math.abs(Math.round((a-b)/b*100))+"% vs "+MESES[+shiftMes(mes,-1).slice(5)-1]:"Sin datos del mes anterior";
-  $("k-in-s").textContent=cmp(t.i,p.i);$("k-out-s").textContent=cmp(t.g,p.g)+" · "+t.n+" gastos";
+  $("k-in-s").textContent=cmp(t.i,p.i)+(rm>0?" · +"+fmtShort(rm,cur)+" rendim.":"");$("k-out-s").textContent=cmp(t.g,p.g)+" · "+t.n+" gastos";
   $("k-net-s").textContent=(t.i>0?"Ahorras el "+Math.round(net/t.i*100)+"%":"Sin ingresos")+(rm>0?" · +"+fmt(rm,cur)+" de rendimientos":"");
   $("k-tc").textContent=fmt(P.tc,cur);const tcs=S.cuentas.filter(esTarjeta),av=avisos();$("k-tc-s").textContent=tcs.length?(av.length?"⚠ "+av[0].c.nombre+" "+cuandoTxt(av[0].dias):tcs.length+(tcs.length===1?" tarjeta":" tarjetas")+" al día"):"Sin tarjetas";
   document.querySelectorAll("[data-kpi]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.kpi===S.dsel)));
@@ -1084,7 +1085,7 @@ function renderCierre(cur,mes,t){const box=$("d-cierre");if(!box)return;
   const avgCat=k=>hist.length?hist.reduce((a,x)=>a+(x.cat[k]||0),0)/hist.length:0,avgG=hist.length?hist.reduce((a,x)=>a+x.g,0)/hist.length:0;
   const net=t.i-t.g,tasa=t.i>0?net/t.i:null,proyOk=enCurso&&dt>=7,proy=proyOk?t.g/dt*dm:t.g,F=v=>fmt(v,cur),pct=v=>Math.round(v*100)+"%";
   const head='<div class="card-head"><h2 id="h-cierre">'+(enCurso?"Cierre de "+esc(mesNombre(mes))+" (en curso)":"Cierre de "+esc(mesNombre(mes)))+'</h2><span class="muted" style="font-size:.8rem;font-weight:600">'+(enCurso?"Día "+dt+" de "+dm:"Mes cerrado")+'</span></div>';
-  if(futuro||(!t.i&&!t.g)){box.innerHTML=head+'<div class="empty">'+(futuro?"Este mes todavía no empieza.":"No hay ingresos ni gastos en "+esc(mesNombre(mes))+".")+'</div>';return}
+  if(futuro||(!t.i&&!t.g)){$("d-sug").hidden=true;box.innerHTML=head+'<div class="empty">'+(futuro?"Este mes todavía no empieza.":"No hay ingresos ni gastos en "+esc(mesNombre(mes))+".")+'</div>';return}
   let h=head+'<div class="cz"><div><span>Recibido</span><b class="pos">'+esc(F(t.i))+'</b></div><div><span>Gastado</span><b class="neg">'+esc(F(t.g))+'</b></div><div><span>Ahorro</span><b class="'+(net>=0?"pos":"neg")+'">'+esc(F(net))+'</b></div><div><span>'+(proyOk?"Gasto proyectado al cierre":"Gasto promedio por día")+'</span><b>'+esc(proyOk?F(proy):F(t.g/dt))+'</b></div></div>';
   // en qué se va más
   const ents=Object.entries(t.cat).sort((a,b)=>b[1]-a[1]);
@@ -1110,12 +1111,18 @@ function renderCierre(cur,mes,t){const box=$("d-cierre");if(!box)return;
    const quietas=S.cuentas.filter(c=>!esTarjeta(c)&&!(Number(c.tasa_ea)>0)).map(c=>({c,v:valorEn(c,"COP")||0})).filter(x=>x.v>=1e6).sort((a,b)=>b.v-a.v);
    if(mx>0&&quietas.length){const tot=quietas.reduce((a,x)=>a+x.v,0),gm=tot*(Math.pow(1+mx/100,1/12)-1);
      add("o","💡","Tienes <b>"+esc(fmt(conv(tot,"COP",cur),cur))+"</b> sin rendimiento ("+quietas.slice(0,3).map(x=>esc(x.c.nombre)).join(", ")+"). Al "+esc(nfc(2).format(mx))+"% E.A., como tu mejor cuenta, ganarías cerca de <b>"+esc(fmt(conv(gm,"COP",cur),cur))+" al mes</b>. Deja ahí solo lo que necesites a la mano.")}}
-  if(sg.length)h+='<h3>Sugerencias para mejorar</h3><div class="sug">'+sg.slice(0,6).join("")+'</div>';
-  box.innerHTML=h}
+  box.innerHTML=h;$("d-sug").hidden=!sg.length;$("d-sug").innerHTML=sg.length?'<div class="card-head"><h2>Sugerencias para mejorar</h2><span class="muted" style="font-size:.8rem;font-weight:600">'+esc(mesNombre(mes))+'</span></div><div class="sug">'+sg.slice(0,6).join("")+'</div>':""}
 function renderDetalle(cur,mes,t){const box=$("d-det");if(!S.dsel){box.hidden=true;return}box.hidden=false;let tt="",h="";
   const lista=ms=>ms.length?'<div class="mlist">'+ms.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(m=>{const c=cuenta(m.cuenta_id);return '<div class="mv '+esc(m.tipo)+'"><span class="ic">'+svgI(m.tipo)+'</span><div style="min-width:0"><div class="t">'+esc(m.categoria||ACC[m.tipo])+'</div><div class="s">'+esc(fmtDay(m.fecha,{day:"numeric",month:"short"}))+' · '+esc(c?c.nombre:"")+(m.descripcion?" · "+esc(m.descripcion):"")+'</div></div><div class="a '+(m.tipo==="gasto"?"neg":m.tipo==="ingreso"?"pos":"")+'">'+esc(fmt(valor(m,cur),cur))+'</div></div>'}).join("")+'</div>':'<div class="empty">Nada por aquí este mes.</div>';
   const delMes=m=>m.fecha&&m.fecha.slice(0,7)===mes;
-  if(S.dsel==="in"){tt="Ingresos de "+mesNombre(mes);h=lista(S.movs.filter(m=>delMes(m)&&m.tipo==="ingreso"))}
+  if(S.dsel==="in"){tt="Ingresos de "+mesNombre(mes);const ins=S.movs.filter(m=>delMes(m)&&m.tipo==="ingreso"),ic={};
+    for(const m of ins){const k=m.categoria||"Sin categoría";ic[k]=(ic[k]||0)+(valor(m,cur)||0)}
+    const rm=rendMes(mes,cur),R="Rendimientos",chip=(k,v)=>'<button type="button" class="chip" data-icat="'+esc(k)+'" aria-pressed="'+(S.icat===k)+'">'+esc(k)+' · '+esc(fmtShort(v,cur))+'</button>';
+    h='<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">'+Object.entries(ic).sort((a,b)=>b[1]-a[1]).map(([k,v])=>chip(k,v)).join("")+chip(R,rm)+'</div>';
+    if(S.icat===R){const rows=[];for(const c of ordenCuentas())for(const m of monedas(c)){const p=pocket(c,m);if(!(p.rend>0))continue;rows.push([c,m,p.porMes[mes]||0,p.rend])}
+      const tm=rows.reduce((a,x)=>a+(conv(x[2],x[1],cur)||0),0),ta=rows.reduce((a,x)=>a+(conv(x[3],x[1],cur)||0),0);
+      h+=rows.length?'<div class="tablewrap"><table><thead><tr><th>Cuenta</th><th class="r">En '+esc(MESES[+mes.slice(5)-1])+'</th><th class="r">A la fecha</th></tr></thead><tbody>'+rows.map(([c,m,v,a])=>'<tr><td><span class="dot" style="background:'+esc(estilo(c).solid)+'"></span>'+esc(c.nombre)+(c.moneda==="MULTI"?" · "+m:"")+'</td><td class="r num nw pos">'+esc(fmt(v,m))+'</td><td class="r num nw pos">'+esc(fmt(a,m))+'</td></tr>').join("")+'<tr><td><b>Total</b></td><td class="r num nw pos"><b>'+esc(fmt(tm,cur))+'</b></td><td class="r num nw pos"><b>'+esc(fmt(ta,cur))+'</b></td></tr></tbody></table></div>':'<div class="empty">Tus cuentas todavía no tienen rendimientos.</div>'}
+    else h+=lista(ins.filter(m=>!S.icat||(m.categoria||"Sin categoría")===S.icat))}
   else if(S.dsel==="out"){tt=(S.dcat?S.dcat+" · ":"Gastos de ")+mesNombre(mes);h=(S.dcat?'<button type="button" class="ghost" data-dcat="'+esc(S.dcat)+'" style="margin-bottom:8px">Ver todas las categorías</button>':'')+lista(S.movs.filter(m=>delMes(m)&&m.tipo==="gasto"&&(!S.dcat||(m.categoria||"Sin categoría")===S.dcat)))}
   else if(S.dsel==="pat"){tt="Dónde está tu dinero";const rows=[];for(const c of ordenCuentas())for(const m of monedas(c)){if(bolsDe(c,m).length){rows.push([c,m,pocket1(c,m,"").saldo," · principal"]);for(const b of bolsDe(c,m))rows.push([c,m,pocket1(c,m,b.id).saldo," · "+b.nombre])}else rows.push([c,m,pocket(c,m).saldo,""])}
     h='<div class="tablewrap"><table><thead><tr><th>Cuenta</th><th class="r">Saldo</th><th class="r">En '+cur+'</th></tr></thead><tbody>'+rows.map(([c,m,v,sfx])=>'<tr><td><span class="dot" style="background:'+esc(estilo(c).solid)+'"></span>'+esc(c.nombre)+esc(sfx||"")+(c.moneda==="MULTI"?" · "+m:"")+'</td><td class="r num nw '+(v<0?"neg":"")+'">'+esc(fmt(v,m))+'</td><td class="r num nw">'+esc(fmt(conv(v,m,cur),cur))+'</td></tr>').join("")+'</tbody></table></div>'}
@@ -1181,6 +1188,7 @@ document.addEventListener("click",async e=>{
   if(t.closest("#r-prev")||t.closest("#r-next")){S.mes=shiftMes(S.mes,t.closest("#r-prev")?-1:1);S.cdia="";renderMovs();return}
   if(t.closest("#r-todo")){S.mtodo=!S.mtodo;renderMovs();return}
   const kp=t.closest("[data-kpi]");if(kp){S.dsel=S.dsel===kp.dataset.kpi&&!S.dcat?"":kp.dataset.kpi;S.dcat="";renderDashboard();if(S.dsel)$("d-det").scrollIntoView({behavior:"smooth",block:"nearest"});return}
+  const ik=t.closest("[data-icat]");if(ik){S.icat=S.icat===ik.dataset.icat?"":ik.dataset.icat;renderDashboard();return}
   const dk=t.closest("[data-dcat]");if(dk){S.dsel="out";S.dcat=S.dcat===dk.dataset.dcat?"":dk.dataset.dcat;renderDashboard();$("d-det").scrollIntoView({behavior:"smooth",block:"nearest"});return}
   const bm=t.closest("[data-bmes]");if(bm){S.dmes=bm.getAttribute("data-bmes");renderDashboard();return}
   if(t.closest("#d-det-x")){S.dsel="";S.dcat="";renderDashboard();return}
