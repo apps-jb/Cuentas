@@ -547,6 +547,7 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
       <button type="button" class="kpi k4" data-kpi="net"><span class="go">Ver ›</span><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7h-9a4 4 0 0 0 0 8h4a4 4 0 0 1 0 8H5M12 3v2M12 21v-2"/></svg></span><span class="label">Ahorro del mes</span><span class="v" id="k-net">—</span><span class="s" id="k-net-s"></span></button>
       <button type="button" class="kpi k5" data-kpi="tc"><span class="go">Ver ›</span><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><span class="label">Deuda tarjetas</span><span class="v" id="k-tc">—</span><span class="s" id="k-tc-s"></span></button>
     </div>
+    <section class="card" id="d-ing" aria-labelledby="h-ing"></section>
     <section class="card cierre" id="d-cierre" aria-labelledby="h-cierre"></section>
     <section class="card det" id="d-det" hidden aria-live="polite"><div class="card-head"><h2 id="d-det-t">Detalle</h2><button type="button" class="ghost" id="d-det-x">Cerrar ✕</button></div><div id="d-det-b"></div></section>
     <div class="dash-grid">
@@ -780,7 +781,7 @@ function valor(m,cur){if(cur==="COP"&&m.monto_cop!=null)return m.monto_cop;if(cu
 function totMes(mes,cur){let i=0,g=0,n=0;const cat={},cta={};
   for(const m of S.movs){if(!m.fecha||m.fecha.slice(0,7)!==mes||(m.tipo!=="ingreso"&&m.tipo!=="gasto"))continue;const v=valor(m,cur);if(v==null)continue;
     if(m.tipo==="ingreso")i+=v;else{g+=v;n++;const k=m.categoria||"Sin categoría";cat[k]=(cat[k]||0)+v;const a=cta[m.cuenta_id]||(cta[m.cuenta_id]={v:0,n:0});a.v+=v;a.n++}}
-  return{i,g,n,cat,cta}}
+  const r=rendMes(mes,cur);return{i:i+r,e:i,r,g,n,cat,cta}}
 function patrimonio(cur){let t=0,pc=0,pu=0,tc=0;for(const c of S.cuentas)for(const m of monedas(c)){const v=conv(pocket(c,m).saldo,m,cur);if(v==null)continue;t+=v;if(esTarjeta(c)){tc+=-v;continue}if(m==="COP")pc+=v;else pu+=v}return{t,pc,pu,tc}}
 function estado(msg,kind){const e=$("estado");if(!msg){e.hidden=true;return}e.hidden=false;e.textContent=msg;e.dataset.kind=kind||"warn"}
 
@@ -1009,7 +1010,9 @@ function renderMovs(){
   document.querySelectorAll("#r-vista button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mview===S.mview)));
   $("r-tipo").hidden=cal;$("r-todo").hidden=cal;$("r-todo").setAttribute("aria-pressed",String(todo));$("r-tipo").value=S.ftipo;
   $("r-mesn").textContent=todo?"Todo el historial":mesNombre(S.mes);$("r-prev").disabled=todo;$("r-next").disabled=todo;
-  const base=movsFiltro(),delMes=base.filter(m=>m.fecha.slice(0,7)===S.mes),T=totDia(todo?base:delMes),net=T.i-T.g;
+  const base=movsFiltro(),delMes=base.filter(m=>m.fecha.slice(0,7)===S.mes),T=totDia(todo?base:delMes);
+  {const cs=S.cuentas.filter(c=>!S.fcuenta||c.id===S.fcuenta);for(const c of cs)for(const m of monedas(c)){const p=pocket(c,m),v=todo?p.rend:(p.porMes[S.mes]||0);if(v)T.i+=conv(v,m,"COP")||0}}
+  const net=T.i-T.g;
   $("r-tot").innerHTML='<span>Recibido</span><b class="i">+'+esc(fmt(T.i,"COP"))+'</b><span>Gastos</span><b class="g">−'+esc(fmt(T.g,"COP"))+'</b><span>Saldo</span><b>'+(net<0?"−":"")+esc(fmt(Math.abs(net),"COP"))+'</b>';
   $("cal").hidden=!cal;$("cal-dia").hidden=!cal||!S.cdia||S.cdia.slice(0,7)!==S.mes;$("movs").hidden=cal;
   const vacio='<div class="empty">'+(S.cuentas.length?"No hay movimientos en "+esc(todo?"tu historial":mesNombre(S.mes))+(S.fcuenta||S.ftipo?" con estos filtros":"")+".":"Crea tus cuentas y registra tu primer movimiento.<br>Para verlo funcionando, carga los datos de ejemplo en <a href=\"#datos\">Ajustes ⚙</a>.")+'</div>';
@@ -1040,11 +1043,11 @@ function renderDashboard(){
   $("k-in").textContent=fmt(t.i,cur);$("k-out").textContent=fmt(t.g,cur);
   const net=t.i-t.g;$("k-net").textContent=fmt(net,cur);
   const cmp=(a,b)=>b>0?(a>=b?"▲ ":"▼ ")+Math.abs(Math.round((a-b)/b*100))+"% vs "+MESES[+shiftMes(mes,-1).slice(5)-1]:"Sin datos del mes anterior";
-  $("k-in-s").textContent=cmp(t.i,p.i)+(rm>0?" · +"+fmtShort(rm,cur)+" rendim.":"");$("k-out-s").textContent=cmp(t.g,p.g)+" · "+t.n+" gastos";
-  $("k-net-s").textContent=(t.i>0?"Ahorras el "+Math.round(net/t.i*100)+"%":"Sin ingresos")+(rm>0?" · +"+fmt(rm,cur)+" de rendimientos":"");
+  $("k-in-s").textContent=cmp(t.i,p.i)+(rm>0?" · "+fmtShort(rm,cur)+" de rendim.":"");$("k-out-s").textContent=cmp(t.g,p.g)+" · "+t.n+" gastos";
+  $("k-net-s").textContent=(t.i>0?"Ahorras el "+Math.round(net/t.i*100)+"%":"Sin ingresos")+(rm>0?" · incluye "+fmtShort(rm,cur)+" de rendimientos":"");
   $("k-tc").textContent=fmt(P.tc,cur);const tcs=S.cuentas.filter(esTarjeta),av=avisos();$("k-tc-s").textContent=tcs.length?(av.length?"⚠ "+av[0].c.nombre+" "+cuandoTxt(av[0].dias):tcs.length+(tcs.length===1?" tarjeta":" tarjetas")+" al día"):"Sin tarjetas";
   document.querySelectorAll("[data-kpi]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.kpi===S.dsel)));
-  renderDetalle(cur,mes,t);renderCierre(cur,mes,t);
+  renderDetalle(cur,mes,t);renderIngresos(cur,mes);renderCierre(cur,mes,t);
   const meses=[];for(let k=5;k>=0;k--)meses.push(shiftMes(mes,-k));const data=meses.map(m=>Object.assign({m},totMes(m,cur)));
   const mx=Math.max(1,...data.map(d=>Math.max(d.i,d.g))),step=niceStep(mx/4),top=Math.ceil(mx/step)*step;
   const W=600,H=260,L=64,R=8,T=34,B=28,pw=W-L-R,ph=H-T-B,gw=pw/6,bw=Math.min(26,gw*.3);
@@ -1112,17 +1115,22 @@ function renderCierre(cur,mes,t){const box=$("d-cierre");if(!box)return;
    if(mx>0&&quietas.length){const tot=quietas.reduce((a,x)=>a+x.v,0),gm=tot*(Math.pow(1+mx/100,1/12)-1);
      add("o","💡","Tienes <b>"+esc(fmt(conv(tot,"COP",cur),cur))+"</b> sin rendimiento ("+quietas.slice(0,3).map(x=>esc(x.c.nombre)).join(", ")+"). Al "+esc(nfc(2).format(mx))+"% E.A., como tu mejor cuenta, ganarías cerca de <b>"+esc(fmt(conv(gm,"COP",cur),cur))+" al mes</b>. Deja ahí solo lo que necesites a la mano.")}}
   box.innerHTML=h;$("d-sug").hidden=!sg.length;$("d-sug").innerHTML=sg.length?'<div class="card-head"><h2>Sugerencias para mejorar</h2><span class="muted" style="font-size:.8rem;font-weight:600">'+esc(mesNombre(mes))+'</span></div><div class="sug">'+sg.slice(0,6).join("")+'</div>':""}
-function renderDetalle(cur,mes,t){const box=$("d-det");if(!S.dsel){box.hidden=true;return}box.hidden=false;let tt="",h="";
-  const lista=ms=>ms.length?'<div class="mlist">'+ms.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(m=>{const c=cuenta(m.cuenta_id);return '<div class="mv '+esc(m.tipo)+'"><span class="ic">'+svgI(m.tipo)+'</span><div style="min-width:0"><div class="t">'+esc(m.categoria||ACC[m.tipo])+'</div><div class="s">'+esc(fmtDay(m.fecha,{day:"numeric",month:"short"}))+' · '+esc(c?c.nombre:"")+(m.descripcion?" · "+esc(m.descripcion):"")+'</div></div><div class="a '+(m.tipo==="gasto"?"neg":m.tipo==="ingreso"?"pos":"")+'">'+esc(fmt(valor(m,cur),cur))+'</div></div>'}).join("")+'</div>':'<div class="empty">Nada por aquí este mes.</div>';
-  const delMes=m=>m.fecha&&m.fecha.slice(0,7)===mes;
-  if(S.dsel==="in"){tt="Ingresos de "+mesNombre(mes);const ins=S.movs.filter(m=>delMes(m)&&m.tipo==="ingreso"),ic={};
+function renderIngresos(cur,mes){const delMes=m=>m.fecha&&m.fecha.slice(0,7)===mes;let h;
+  const lista=ms=>ms.length?'<div class="mlist">'+ms.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(m=>movRow(m,true)).join("")+'</div>':'<div class="empty">Nada por aquí este mes.</div>';
+  const ins=S.movs.filter(m=>delMes(m)&&m.tipo==="ingreso"),ic={};
     for(const m of ins){const k=m.categoria||"Sin categoría";ic[k]=(ic[k]||0)+(valor(m,cur)||0)}
     const rm=rendMes(mes,cur),R="Rendimientos",chip=(k,v)=>'<button type="button" class="chip" data-icat="'+esc(k)+'" aria-pressed="'+(S.icat===k)+'">'+esc(k)+' · '+esc(fmtShort(v,cur))+'</button>';
     h='<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">'+Object.entries(ic).sort((a,b)=>b[1]-a[1]).map(([k,v])=>chip(k,v)).join("")+chip(R,rm)+'</div>';
     if(S.icat===R){const rows=[];for(const c of ordenCuentas())for(const m of monedas(c)){const p=pocket(c,m);if(!(p.rend>0))continue;rows.push([c,m,p.porMes[mes]||0,p.rend])}
       const tm=rows.reduce((a,x)=>a+(conv(x[2],x[1],cur)||0),0),ta=rows.reduce((a,x)=>a+(conv(x[3],x[1],cur)||0),0);
       h+=rows.length?'<div class="tablewrap"><table><thead><tr><th>Cuenta</th><th class="r">En '+esc(MESES[+mes.slice(5)-1])+'</th><th class="r">A la fecha</th></tr></thead><tbody>'+rows.map(([c,m,v,a])=>'<tr><td><span class="dot" style="background:'+esc(estilo(c).solid)+'"></span>'+esc(c.nombre)+(c.moneda==="MULTI"?" · "+m:"")+'</td><td class="r num nw pos">'+esc(fmt(v,m))+'</td><td class="r num nw pos">'+esc(fmt(a,m))+'</td></tr>').join("")+'<tr><td><b>Total</b></td><td class="r num nw pos"><b>'+esc(fmt(tm,cur))+'</b></td><td class="r num nw pos"><b>'+esc(fmt(ta,cur))+'</b></td></tr></tbody></table></div>':'<div class="empty">Tus cuentas todavía no tienen rendimientos.</div>'}
-    else h+=lista(ins.filter(m=>!S.icat||(m.categoria||"Sin categoría")===S.icat))}
+    else h+=lista(ins.filter(m=>!S.icat||(m.categoria||"Sin categoría")===S.icat))
+  const tot=Object.values(ic).reduce((a,v)=>a+v,0)+rm;
+  $("d-ing").innerHTML='<div class="card-head"><h2 id="h-ing">Ingresos de '+esc(mesNombre(mes))+'</h2><b class="num pos" style="font-size:1.1rem">'+esc(fmt(tot,cur))+'</b></div><div class="muted" style="font-size:.8rem;font-weight:600;margin:-4px 0 10px">Entradas '+esc(fmt(tot-rm,cur))+' + rendimientos '+esc(fmt(rm,cur))+' · toca una categoría para filtrar</div>'+h}
+function renderDetalle(cur,mes,t){const box=$("d-det");if(!S.dsel){box.hidden=true;return}box.hidden=false;let tt="",h="";
+  const lista=ms=>ms.length?'<div class="mlist">'+ms.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(m=>{const c=cuenta(m.cuenta_id);return '<div class="mv '+esc(m.tipo)+'"><span class="ic">'+svgI(m.tipo)+'</span><div style="min-width:0"><div class="t">'+esc(m.categoria||ACC[m.tipo])+'</div><div class="s">'+esc(fmtDay(m.fecha,{day:"numeric",month:"short"}))+' · '+esc(c?c.nombre:"")+(m.descripcion?" · "+esc(m.descripcion):"")+'</div></div><div class="a '+(m.tipo==="gasto"?"neg":m.tipo==="ingreso"?"pos":"")+'">'+esc(fmt(valor(m,cur),cur))+'</div></div>'}).join("")+'</div>':'<div class="empty">Nada por aquí este mes.</div>';
+  const delMes=m=>m.fecha&&m.fecha.slice(0,7)===mes;
+  if(S.dsel==="in"){S.dsel="";box.hidden=true;$("d-ing").scrollIntoView({behavior:"smooth",block:"nearest"});return}
   else if(S.dsel==="out"){tt=(S.dcat?S.dcat+" · ":"Gastos de ")+mesNombre(mes);h=(S.dcat?'<button type="button" class="ghost" data-dcat="'+esc(S.dcat)+'" style="margin-bottom:8px">Ver todas las categorías</button>':'')+lista(S.movs.filter(m=>delMes(m)&&m.tipo==="gasto"&&(!S.dcat||(m.categoria||"Sin categoría")===S.dcat)))}
   else if(S.dsel==="pat"){tt="Dónde está tu dinero";const rows=[];for(const c of ordenCuentas())for(const m of monedas(c)){if(bolsDe(c,m).length){rows.push([c,m,pocket1(c,m,"").saldo," · principal"]);for(const b of bolsDe(c,m))rows.push([c,m,pocket1(c,m,b.id).saldo," · "+b.nombre])}else rows.push([c,m,pocket(c,m).saldo,""])}
     h='<div class="tablewrap"><table><thead><tr><th>Cuenta</th><th class="r">Saldo</th><th class="r">En '+cur+'</th></tr></thead><tbody>'+rows.map(([c,m,v,sfx])=>'<tr><td><span class="dot" style="background:'+esc(estilo(c).solid)+'"></span>'+esc(c.nombre)+esc(sfx||"")+(c.moneda==="MULTI"?" · "+m:"")+'</td><td class="r num nw '+(v<0?"neg":"")+'">'+esc(fmt(v,m))+'</td><td class="r num nw">'+esc(fmt(conv(v,m,cur),cur))+'</td></tr>').join("")+'</tbody></table></div>'}
