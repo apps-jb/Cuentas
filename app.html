@@ -519,19 +519,9 @@ form.f label,.lbl{font-size:.78rem;font-weight:600;color:var(--ink-2)}
 .mv .a small{font-weight:500}
 .mnav button{border-radius:10px;width:36px;height:36px;box-shadow:var(--shadow);color:var(--ink-2)}
 .cal-mes{font-weight:700;letter-spacing:-.01em}
-.cal-tot{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--r-md)}
-.cal-tot span{color:var(--muted);opacity:1;font-weight:500}
-.cal-tot b{font-size:.98rem}
-.cal-tot .i{color:var(--in)}.cal-tot .g{color:var(--out)}
 .cal{gap:5px}
 .cal .dow{font-weight:600;letter-spacing:.06em;font-size:.66rem}
-.cal .d{border:0;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1px var(--grid);transition:background-color .12s var(--ease),box-shadow .12s var(--ease)}
-.cal .d:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--muted) 40%,transparent)}
-.cal .d.vacio{box-shadow:none}
-.cal .d.con{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
 .cal .d .n{font-weight:600;font-size:.76rem}
-.cal .d.hoy .n{background:var(--ink);border-radius:7px;padding:0 6px}
-.cal .d.sel,.cal .d.sel.con{background:var(--brand-soft);box-shadow:inset 0 0 0 1.5px var(--brand)}
 .cpt{font-weight:600}
 
 /* Dólar hoy */
@@ -558,18 +548,10 @@ main[data-view="dashboard"] > .row h2{font-size:1.4rem;font-weight:800;letter-sp
 button.kpi{transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
 button.kpi:hover{transform:translateY(-2px)}
 button.kpi[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)!important}
-main[data-view="dashboard"] .card{background:var(--surface);padding:20px 22px;border-radius:var(--r-lg)}
-main[data-view="dashboard"] .card::before{display:none}
-main[data-view="dashboard"] .card-head h2::before{width:8px;height:8px;border-radius:50%;background:var(--ac,#4338CA)}
-main[data-view="dashboard"] th{background:var(--surface-2);color:var(--muted)}
-main[data-view="dashboard"] .tablewrap{border-color:var(--line)}
-main[data-view="dashboard"] tbody tr:hover td{background:var(--surface-2)}
 .tablewrap{border-radius:12px}
 th{font-weight:600;letter-spacing:.07em}
 td{font-weight:500}
 .hb .bar,.cierre .tc1 .bar{height:8px;background:var(--grid)}
-.cierre{background:var(--surface)}
-.cierre .cz div{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);border-radius:12px}
 .cierre .cz span{font-weight:500}
 .cierre .sg{box-shadow:inset 0 0 0 1px var(--line);background:var(--surface)}
 .chart text{font-weight:500}
@@ -591,6 +573,39 @@ td{font-weight:500}
   .acct .bal{font-size:1.45rem}
   .kpi .v{font-size:1rem}
 }
+
+/* v2.1 · color de vuelta donde Julián lo pidió: encabezados morados, calendario vivo, cierre del mes */
+.card{position:relative;overflow:hidden}
+.card:not(.grad)::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--ac,#4F46E5),var(--ac2,#8B5CF6))}
+.card:not(.grad){background:linear-gradient(180deg,color-mix(in srgb,var(--ac,#4F46E5) 8%,var(--surface)) 0%,var(--surface) 96px)}
+.card:not(.grad) .card-head h2{display:flex;align-items:center;gap:9px}
+.card:not(.grad) .card-head h2::before{content:"";width:10px;height:10px;border-radius:4px;flex:none;background:linear-gradient(135deg,var(--ac,#4F46E5),var(--ac2,#8B5CF6))}
+main[data-view="dashboard"] th{background:color-mix(in srgb,var(--ac,#4F46E5) 9%,var(--surface));color:color-mix(in srgb,var(--ac,#4F46E5) 70%,var(--ink))}
+main[data-view="dashboard"] .tablewrap{border-color:color-mix(in srgb,var(--ac,#4F46E5) 18%,var(--line))}
+main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(--ac,#4F46E5) 5%,transparent)}
+/* Calendario */
+.cal-tot{background:linear-gradient(135deg,#4338CA 0%,#6D28D9 60%,#C026D3 120%);color:#fff;border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 28px -16px rgba(79,70,229,.8)}
+.cal-tot span{color:rgba(255,255,255,.8);font-weight:500}
+.cal-tot .i{color:#A7F3D0}.cal-tot .g{color:#FECDD3}
+.cal .d{border:2px solid transparent;border-radius:12px;background:color-mix(in srgb,var(--brand) 5%,var(--surface-2));transition:background-color .12s var(--ease),border-color .12s var(--ease)}
+.cal .d:hover{border-color:color-mix(in srgb,var(--brand) 30%,transparent)}
+.cal .d.vacio{background:transparent;border:0}
+.cal .d.con{background:var(--surface);box-shadow:var(--lift)}
+.cal .d.con:has(.ci){background:linear-gradient(180deg,var(--surface) 0%,var(--in-soft))}
+.cal .d.con:has(.cg){background:linear-gradient(180deg,var(--surface) 0%,var(--out-soft))}
+.cal .d.hoy .n{background:linear-gradient(135deg,#4338CA,#7C3AED);color:#fff;border-radius:7px;padding:0 6px}
+.cal .d.sel,.cal .d.sel.con{background:var(--brand-soft);border-color:var(--brand)}
+/* Cierre del mes */
+.cierre.card:not(.grad){background:linear-gradient(170deg,color-mix(in srgb,#7C3AED 9%,var(--surface)) 0%,var(--surface) 45%,color-mix(in srgb,#4F46E5 8%,var(--surface)) 100%)}
+.cierre .cz div{border-radius:14px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 22px -14px rgba(15,19,36,.6)}
+.cierre .cz div span{color:rgba(255,255,255,.82)}
+.cierre .cz div b{color:#fff!important}
+.cierre .cz div:nth-child(1){background:linear-gradient(140deg,#065F46,#059669)}
+.cierre .cz div:nth-child(2){background:linear-gradient(140deg,#9F1239,#E11D48)}
+.cierre .cz div:nth-child(3){background:linear-gradient(140deg,#312E81,#4F46E5)}
+.cierre .cz div:nth-child(4){background:linear-gradient(140deg,#92400E,#D97706)}
+.cierre .sg{background:var(--surface);box-shadow:var(--shadow)}
+.cierre .sg.w{box-shadow:inset 3px 0 0 var(--out),var(--shadow)}.cierre .sg.o{box-shadow:inset 3px 0 0 var(--in),var(--shadow)}.cierre .sg.n{box-shadow:inset 3px 0 0 var(--brand),var(--shadow)}
 </style>
 
 <div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lock-t">
