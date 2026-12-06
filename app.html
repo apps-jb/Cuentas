@@ -895,11 +895,11 @@ function renderCuentas(){
     const deudas=ts.map(x=>esc(fmt(x.deuda,x.cur))).join(" + ");
     const urg=ts.find(x=>x.porPagar>0&&x.dias!=null&&x.dias<=1);
     const d=f=>esc(fmtDay(f,{day:"numeric",month:"short"}));
-    let pago='';for(const x of ts){if(x.fechaPago==null)continue;pago+=x.porPagar>0?'<span class="tcl"><span>'+(x.dias<0?"⚠ Venció el ":"Pagar antes del ")+d(x.fechaPago)+(Math.abs(x.porPagar-x.deuda)>=1?" · "+esc(fmt(x.porPagar,x.cur)):"")+'</span></span>':'<span class="tcl"><span>Al día ✓ · próximo pago '+d(x.fechaPago)+'</span></span>'}
+    let pago='';for(const x of ts){if(x.fechaPago==null)continue;pago+=x.porPagar>0?'<span class="tcl" style="white-space:normal"><span>'+(x.dias<0?"⚠ Vencido ":"Pagar ")+"<b>"+esc(fmt(x.porPagar,x.cur))+"</b> "+(x.dias<0?"desde el ":"antes del ")+d(x.fechaPago)+'</span></span>':'<span class="tcl"><span>Al día ✓ · próximo pago '+d(x.fechaPago)+'</span></span>'}
     const corte=t.proxCorte?'<span class="tcl dim"><span>Corte '+d(t.proxCorte)+(t.nCompras?' · '+ts.map(x=>esc(fmt(x.consumos,x.cur))).join(" + ")+' en compras':'')+'</span></span>':'<span class="tcl"><span>Agrega días de corte y pago ✎</span></span>';
     const cupo=t.cupo?'<span class="cupo" title="Disponible '+esc(fmt(t.disp,t.cur))+'"><i style="width:'+Math.min(100,t.deuda/t.cupo*100).toFixed(1)+'%"></i></span><span class="tcl dim"><span>Disponible '+esc(fmt(t.disp,t.cur))+' de '+esc(fmtShort(t.cupo,t.cur))+'</span></span>':'';
     return tarjetaHtml(c,'<span class="top"><span class="nm">'+esc(c.nombre)+ej+'</span><span class="curb">'+(urg?'⚠ '+esc(cuandoTxt(urg.dias)):'TC')+'</span></span>'+
-      '<span class="bal">'+deudas+'</span>'+
+      '<span class="tcl dim" style="margin-bottom:-4px"><span>Deuda total</span></span><span class="bal">'+deudas+'</span>'+
       '<span class="tcbox">'+pago+corte+cupo+'</span>',' tc'+(urg?" urg":""))}).join("")+
     '<button type="button" class="acct add tcadd" id="btn-nueva-tc">+ Nueva tarjeta<span style="font-size:.74rem;font-weight:600">Banco, corte y pago</span></button>';
   renderBolsillos();
