@@ -371,6 +371,20 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
 .cierre .cz span{display:block;font-size:.72rem;color:var(--muted);font-weight:600}
 .cierre .cz b{font-family:var(--f-num);font-size:1rem}
 .cierre h3{font-size:.92rem;margin:14px 0 8px}
+.cierre .colc{display:flex;align-items:flex-start;gap:clamp(8px,2.5vw,22px);padding:6px 2px 4px;margin-bottom:4px;border-bottom:0}
+.cierre .cc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.cierre .ct{width:100%;height:172px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;border-bottom:2px solid var(--grid);padding-bottom:0}
+.cierre .cv{font-size:.82rem;font-weight:800;white-space:nowrap;color:var(--ink)}
+.cierre .ct span{display:block;width:min(100%,64px);height:calc(var(--h)*136px);border-radius:12px 12px 4px 4px;background:linear-gradient(to top,var(--c),color-mix(in srgb,var(--c) 70%,#fff));box-shadow:0 8px 18px -10px var(--c),inset 0 1px 0 rgba(255,255,255,.35);transform-origin:bottom}
+.cierre .colc.an .ct span{animation:ccUp .7s cubic-bezier(.2,.8,.2,1) both}
+.cierre .cc:nth-child(2) .ct span{animation-delay:.06s}.cierre .cc:nth-child(3) .ct span{animation-delay:.12s}.cierre .cc:nth-child(4) .ct span{animation-delay:.18s}.cierre .cc:nth-child(5) .ct span{animation-delay:.24s}
+@keyframes ccUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.cierre .ct span{animation:none}}
+.cierre .cn{margin-top:2px;font-size:.78rem;font-weight:700;line-height:1.2;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;hyphens:auto;overflow-wrap:anywhere;color:var(--ink)}
+.cierre .cp{font-size:.74rem;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);padding:2px 8px;border-radius:99px}
+.cierre .cd{font-size:.68rem;font-weight:700;margin-top:-2px}.cierre .cd.up{color:var(--out)}.cierre .cd.dn{color:var(--in)}
+.cierre .cnote{font-size:.7rem;color:var(--muted);text-align:center;margin:4px 0 8px}
+@media (max-width:520px){.cierre .cc:nth-child(n+5){display:none}.cierre .ct{height:140px}.cierre .ct span{height:calc(var(--h)*108px)}.cierre .cv{font-size:.74rem}.cierre .cn{font-size:.7rem}.cierre .cp{padding:2px 7px;font-size:.7rem}}
 .cierre .topc{display:flex;flex-direction:column;gap:8px}
 .cierre .tc1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
 .cierre .tc1 .bar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
@@ -1316,8 +1330,9 @@ function renderCierre(cur,mes,t){const box=$("d-cierre");if(!box)return;
   let h=head+'<div class="cz"><div><span>Recibido</span><b class="pos">'+esc(F(t.i))+'</b></div><div><span>Gastado</span><b class="neg">'+esc(F(t.g))+'</b></div><div><span>Ahorro</span><b class="'+(net>=0?"pos":"neg")+'">'+esc(F(net))+'</b></div><div><span>'+(proyOk?"Gasto proyectado al cierre":"Gasto promedio por día")+'</span><b>'+esc(proyOk?F(proy):F(t.g/dt))+'</b></div></div>';
   // en qué se va más
   const ents=Object.entries(t.cat).sort((a,b)=>b[1]-a[1]);
-  if(ents.length){h+='<h3>¿En qué se fue más el dinero?</h3><div class="topc">'+ents.slice(0,4).map(([k,v],i)=>{const av=avgCat(k),d=av>0?(v-av)/av:null;
-      return '<div class="tc1"><span><b>'+esc(k)+'</b> <small>· '+pct(v/t.g)+' de tus gastos'+(d!=null&&Math.abs(d)>=.1?' · '+(d>0?"▲ ":"▼ ")+Math.abs(Math.round(d*100))+'% vs tu promedio':'')+'</small></span><b class="num">'+esc(F(v))+'</b><div class="bar"><span style="width:'+(v/ents[0][1]*100).toFixed(1)+'%;background:'+PAL[i]+'"></span></div></div>'}).join("")+'</div>';
+  if(ents.length){const top=ents.slice(0,5),mx=top[0][1]||1,an=S._ccA!==mes+cur;S._ccA=mes+cur;
+    h+='<h3>¿En qué se fue más el dinero?</h3><div class="colc'+(an?' an':'')+'" role="list">'+top.map(([k,v],i)=>{const av=avgCat(k),d=av>0?(v-av)/av:null,c=PAL[i%PAL.length],hp=Math.max(.04,v/mx).toFixed(3);
+      return '<div class="cc" role="listitem" style="--c:'+c+'" title="'+esc(k)+': '+esc(F(v))+'"><div class="ct"><b class="cv num">'+esc(fmtShort(v,cur))+'</b><span style="--h:'+hp+'"></span></div><div class="cn" lang="es">'+esc(k)+'</div><div class="cp num">'+pct(v/t.g)+'</div>'+(d!=null&&Math.abs(d)>=.1?'<div class="cd '+(d>0?"up":"dn")+'">'+(d>0?"▲ ":"▼ ")+Math.abs(Math.round(d*100))+'%</div>':'')+'</div>'}).join("")+'</div>'+(top.some(([k])=>{const v=avgCat(k);return v>0})?'<p class="cnote">▲▼ comparado con tu promedio de los 3 meses anteriores</p>':'');
     const big=S.movs.filter(m=>m.tipo==="gasto"&&m.fecha&&m.fecha.slice(0,7)===mes).map(m=>({m,v:valor(m,cur)||0})).sort((a,b)=>b.v-a.v).slice(0,3);
     if(big.length)h+='<h3>Gastos más grandes</h3><div class="mlist">'+big.map(({m,v})=>{const c=cuenta(m.cuenta_id);return '<div class="mv gasto"><span class="ic">'+svgI("gasto")+'</span><div style="min-width:0"><div class="t">'+esc(m.categoria||"Gasto")+'</div><div class="s">'+esc(fmtDay(m.fecha,{day:"numeric",month:"short"}))+' · '+esc(c?c.nombre:"")+(m.descripcion?" · "+esc(m.descripcion):"")+'</div></div><div class="a neg">'+esc(F(v))+'</div></div>'}).join("")+'</div>'}
   // sugerencias
