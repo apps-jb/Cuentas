@@ -911,7 +911,8 @@ function SheetsStore(run){const subs={};let K=window.__K||"";const call=(fn,...a
 
 /* 3. UTILIDADES — números en formato colombiano */
 const DEF_CATS=[["Vivienda","gasto"],["Servicios","gasto"],["Mercado","gasto"],["Restaurantes","gasto"],["Transporte","gasto"],["Salud","gasto"],["Educación","gasto"],["Entretenimiento","gasto"],["Ropa y cuidado","gasto"],["Deudas y tarjetas","gasto"],["Envíos a familia","gasto"],["Suscripciones","gasto"],["Otros gastos","gasto"],["Salario","ingreso"],["Trabajo extra","ingreso"],["Inversiones","ingreso"],["Reembolsos","ingreso"],["Otros ingresos","ingreso"]];
-const PAL=["#E11D48","#4F46E5","#F59E0B","#059669","#7C3AED","#0284C7","#EA580C"];
+/* 8 tonos bien separados (rojo, azul, ámbar, verde, morado, naranja, cian, magenta): cada columna se distingue de las demás. */
+const PAL=["#E11D48","#2563EB","#F59E0B","#059669","#9333EA","#EA580C","#0891B2","#DB2777"];
 const MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const MESES_L=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const $=id=>document.getElementById(id);
@@ -1371,8 +1372,8 @@ function renderIngresos(cur,mes){const delMes=m=>m.fecha&&m.fecha.slice(0,7)===m
   const ins=S.movs.filter(m=>delMes(m)&&m.tipo==="ingreso"),ic={};
     for(const m of ins){const k=m.categoria||"Sin categoría";ic[k]=(ic[k]||0)+(valor(m,cur)||0)}
     const rm=rendMes(mes,cur),R="Rendimientos",chip=(k,v)=>'<button type="button" class="chip" data-icat="'+esc(k)+'" aria-pressed="'+(S.icat===k)+'">'+esc(k)+' · '+esc(fmtShort(v,cur))+'</button>';
-    const IPAL=["#059669","#0284C7","#7C3AED","#F59E0B","#4F46E5","#E11D48","#EA580C"],ie=Object.entries(ic).concat(rm>0||S.icat===R?[[R,rm]]:[]).sort((a,b)=>b[1]-a[1]),itot=ie.reduce((a,x)=>a+x[1],0),ian=S._ciA!==mes+cur;S._ciA=mes+cur;
-    h=ie.length?colChart(ie.slice(0,8).map(([k,v],i)=>[k,v,k===R?"#10B981":IPAL[i%IPAL.length],null]),{tot:itot,cur,sel:S.icat,attr:"data-icat",an:ian,label:"ingresos"})+'<p class="cnote">Toca una columna para filtrar · tócala otra vez para ver todo</p>':'';
+    const IPAL=["#059669","#2563EB","#F59E0B","#9333EA","#E11D48","#0891B2","#EA580C","#DB2777"],ie=Object.entries(ic).concat(rm>0||S.icat===R?[[R,rm]]:[]).sort((a,b)=>b[1]-a[1]),itot=ie.reduce((a,x)=>a+x[1],0),ian=S._ciA!==mes+cur;S._ciA=mes+cur;
+    h=ie.length?colChart(ie.slice(0,8).map(([k,v],i)=>[k,v,IPAL[i%IPAL.length],null]),{tot:itot,cur,sel:S.icat,attr:"data-icat",an:ian,label:"ingresos"})+'<p class="cnote">Toca una columna para filtrar · tócala otra vez para ver todo</p>':'';
     if(S.icat)h+='<div class="ccsel-h"><b>'+esc(S.icat)+'</b><span class="muted"></span><button type="button" class="ghost" data-icat="'+esc(S.icat)+'">Quitar filtro ✕</button></div>';
     if(S.icat===R){const rows=[];for(const c of ordenCuentas())for(const m of monedas(c)){const p=pocket(c,m);if(!(p.rend>0))continue;rows.push([c,m,p.porMes[mes]||0,p.rend])}
       const tm=rows.reduce((a,x)=>a+(conv(x[2],x[1],cur)||0),0),ta=rows.reduce((a,x)=>a+(conv(x[3],x[1],cur)||0),0);
