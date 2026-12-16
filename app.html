@@ -628,6 +628,32 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
 .cierre .cz div:nth-child(4){background:linear-gradient(140deg,#92400E,#D97706)}
 .cierre .sg{background:var(--surface);box-shadow:var(--shadow)}
 .cierre .sg.w{box-shadow:inset 3px 0 0 var(--out),var(--shadow)}.cierre .sg.o{box-shadow:inset 3px 0 0 var(--in),var(--shadow)}.cierre .sg.n{box-shadow:inset 3px 0 0 var(--brand),var(--shadow)}
+
+/* Asesor: tarjeta "¿Cambiar dólares?" y consejos para la plata quieta */
+.fxa{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.fxa-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fxa-h h2{font-size:1rem;margin:0}
+.vd{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:800;padding:5px 12px;border-radius:99px}
+.vd.good{background:var(--in-soft);color:var(--in)}.vd.mid{background:var(--warn-soft);color:var(--warn)}.vd.wait{background:var(--tr-soft);color:var(--tr)}
+.fxa-top{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:8px 24px;align-items:end}
+@media (max-width:620px){.fxa-top{grid-template-columns:minmax(0,1fr)}}
+.fxa-rate{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1}
+.fxa-rate small{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin-top:6px;letter-spacing:0}
+.fxa-sub{font-size:.78rem;color:var(--muted);font-weight:600;margin-top:6px}
+.gauge{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--tr-soft),var(--warn-soft) 50%,var(--in-soft));margin:20px 0 6px}
+.gauge .mk{position:absolute;top:-5px;width:4px;height:18px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}
+.gauge .av{position:absolute;top:-2px;width:2px;height:12px;background:var(--muted);opacity:.7;transform:translateX(-50%)}
+.gauge-l{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.fxa-why{font-size:.88rem;line-height:1.45;margin:0}
+.fxa-steps{display:grid;gap:8px;margin:0;padding:0;list-style:none;counter-reset:st}
+.fxa-steps li{counter-increment:st;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;font-size:.86rem;line-height:1.4;padding:10px 12px;border-radius:14px;background:var(--surface-2)}
+.fxa-steps li::before{content:counter(st);width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:.8rem;background:var(--brand-soft);color:var(--brand)}
+.fxa-foot{font-size:.72rem;color:var(--muted);line-height:1.4;margin:0}
+.ase-h{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.ase-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:4px 0 12px}
+.ase-kpis div{padding:10px 12px;border-radius:14px;background:var(--surface-2)}
+.ase-kpis span{display:block;font-size:.72rem;color:var(--muted);font-weight:700}
+.ase-kpis b{display:block;font-family:var(--f-num);font-variant-numeric:tabular-nums;font-size:1.05rem;margin-top:2px}
 </style>
 
 <div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lock-t">
@@ -693,11 +719,12 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
           <div class="full row"><button class="btn-main" type="submit" id="c-submit">Crear cuenta</button><span class="msg" id="c-msg" role="status"></span></div>
         </form>
         <div class="bman" id="bman" hidden>
-          <div class="card-head" style="margin-top:14px"><h2 style="font-size:1rem">Bolsillos</h2><span class="muted" style="font-size:.8rem">Rinden con la misma tasa E.A. de la cuenta</span></div>
+          <div class="card-head" style="margin-top:14px"><h2 style="font-size:1rem">Bolsillos</h2><span class="muted" style="font-size:.8rem">Cada bolsillo con su propia tasa E.A.</span></div>
           <div id="bman-list"></div>
           <form class="f" id="f-bol" autocomplete="off" style="margin-top:8px">
             <label>Nombre del bolsillo<input id="b-nombre" maxlength="30" required placeholder="p. ej. Viaje, Emergencias"></label>
             <label>Saldo hoy<div class="inp-cur"><input id="b-saldo" class="money" data-cur="COP" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span id="b-cur-l">COP</span></div></label>
+            <label>Tasa E.A. del bolsillo<div class="inp-cur"><input id="b-tasa" class="money" data-cur="%" type="text" inputmode="decimal" autocomplete="off" placeholder="p. ej. 10,5"><span>% E.A.</span></div><span class="hint">Vacío = usa la tasa de la cuenta</span></label>
             <label>Rendimiento acumulado (opcional)<div class="inp-cur"><input id="b-rend" class="money" data-cur="COP" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span>↑</span></div><span class="hint">El valor verde que muestra tu banco</span></label>
             <div class="lbl" id="b-moneda-l" hidden>Moneda<div class="seg" role="group" aria-label="Moneda del bolsillo" id="b-moneda"><button type="button" data-v="COP" aria-pressed="true">COP</button><button type="button" data-v="USD" aria-pressed="false">USD</button></div></div>
             <div class="full row"><button type="submit" id="b-add">+ Agregar bolsillo</button><span class="msg" id="b-msg" role="status"></span></div>
@@ -778,6 +805,7 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
           </div>
         </div>
       </section>
+    <section class="card fxa" id="fx-ase" aria-labelledby="h-fxa" hidden></section>
   </main>
 
   <main data-view="dashboard" hidden style="display:flex;flex-direction:column;gap:16px">
@@ -809,6 +837,7 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
       <section class="card c-cambios"><div class="card-head"><h2>Cambios de dólares a pesos</h2></div><div class="tablewrap"><table><thead><tr><th>Fecha</th><th class="r">USD</th><th class="r">Tasa</th><th class="r">TRM</th><th class="r">Diferencia</th></tr></thead><tbody id="d-cambios"></tbody></table></div>
       <div class="muted" style="font-size:.78rem;margin-top:8px;font-weight:600">Diferencia = pesos que recibiste frente a lo que habrías recibido a la TRM.</div></section>
     </div>
+    <section class="card cierre" id="d-ase" aria-label="Asesor financiero" hidden></section>
     <section class="card cierre" id="d-sug" aria-label="Sugerencias para mejorar" hidden></section>
   </main>
 
@@ -874,7 +903,7 @@ const SCHEMA={
   movimientos:{cols:["id","fecha","tipo","cuenta_id","cuenta_destino_id","categoria","descripcion","monto","moneda","monto_destino","moneda_destino","tasa","trm_dia","monto_cop","monto_usd","creado_en","ejemplo","bolsillo_id","bolsillo_destino_id"],
     num:["monto","monto_destino","tasa","trm_dia","monto_cop","monto_usd"],bool:["ejemplo"],desc:"Ingresos, gastos, cambios y transferencias"},
   categorias:{cols:["id","nombre","tipo","orden"],num:["orden"],bool:[],desc:"Categorías de gasto e ingreso"},
-  bolsillos:{cols:["id","cuenta_id","nombre","moneda","saldo_inicial","fecha_apertura","creado_en","ejemplo","rendimiento_inicial"],num:["saldo_inicial","rendimiento_inicial"],bool:["ejemplo"],desc:"Bolsillos de cada cuenta (rinden con la tasa E.A. de su cuenta)"}
+  bolsillos:{cols:["id","cuenta_id","nombre","moneda","saldo_inicial","fecha_apertura","creado_en","ejemplo","rendimiento_inicial","tasa_ea","tasas"],num:["saldo_inicial","rendimiento_inicial","tasa_ea"],bool:["ejemplo"],desc:"Bolsillos de cada cuenta (cada uno con su propia tasa E.A.; si la dejas vacía usa la de su cuenta)"}
 };
 function normalize(sheet,row){const sc=SCHEMA[sheet],o={};
   for(const c of sc.cols){let v=row[c];
@@ -960,6 +989,10 @@ const curLbl=c=>c.moneda==="MULTI"?"COP + USD":c.moneda;
 // Bolsillos: subcuentas con nombre dentro de una cuenta. Rinden con la misma tasa E.A. de la cuenta. Total de la cuenta = principal + bolsillos.
 const bolsDe=(c,cur)=>S.bols.filter(b=>b.cuenta_id===c.id&&(!cur||(b.moneda||monedas(c)[0])===cur)).sort((a,b)=>(a.creado_en||"").localeCompare(b.creado_en||""));
 const bolsillo=id=>S.bols.find(b=>b.id===id);
+// Tasa propia del bolsillo (null = usa la de su cuenta) y tasa E.A. vigente de cualquier bolsillo
+const eaBol=b=>b&&b.tasa_ea!=null&&isFinite(Number(b.tasa_ea))?Number(b.tasa_ea):null;
+function eaDe(c,cur,bid){if(esTarjeta(c))return 0;if(bid){const o=eaBol(bolsillo(bid));return o!=null?o:Number(c.tasa_ea)||0}return bolsDe(c,cur).length?0:Number(c.tasa_ea)||0}
+const diariaEa=ea=>ea>0?Math.pow(1+ea/100,1/365)-1:0;
 function saldoIni(c,cur,bid){if(bid){const b=bolsillo(bid);return b?Number(b.saldo_inicial)||0:0}return c.moneda==="MULTI"&&cur==="USD"?Number(c.saldo_inicial_usd)||0:Number(c.saldo_inicial)||0}
 function eventos(c,cur,bid){bid=bid||"";const ev=[];for(const m of S.movs){const a=Number(m.monto)||0;
     if(m.cuenta_id===c.id&&(m.moneda||c.moneda)===cur&&(m.bolsillo_id||"")===bid)ev.push([m.fecha,m.tipo==="ingreso"?a:-a,m]);
@@ -980,7 +1013,7 @@ function pocket1(c,cur,bid){bid=bid||"";const key=c.id+"|"+cur+"|"+bid;if(CACHE.
   let bal=saldoIni(c,cur,bid),rend=0,i=0;const porMes={},ea=esTarjeta(c)||(!bid&&bolsDe(c,cur).length)?0:Number(c.tasa_ea)||0,today=hoy(),start=(bo&&bo.fecha_apertura)||c.fecha_apertura||(c.creado_en||"").slice(0,10)||today;
   while(i<ev.length&&ev[i][0]<=start)bal+=ev[i++][1];
   let pend=0;const mens=c.liquidacion==="mensual";
-  const hist=ea>0||(!esTarjeta(c)&&!(!bid&&bolsDe(c,cur).length))?tasasDe(c):[];
+  const hist=bo&&eaBol(bo)!=null?tasasDe(bo):ea>0||(!esTarjeta(c)&&!(!bid&&bolsDe(c,cur).length))?tasasDe(c):[];
   if(hist.some(h=>h.ea>0)){const d=new Date((mens?start.slice(0,8)+"01":start)+"T00:00:00Z");
     for(let n=0;n<3700;n++){const prev=d.toISOString().slice(0,10);d.setUTCDate(d.getUTCDate()+1);const ds=d.toISOString().slice(0,10);if(ds>today)break;
       const r=tasaDiaEn(hist,prev);
@@ -1053,7 +1086,7 @@ function renderInicio(){
   $("pat-pc").textContent="Pesos "+Math.round(Math.abs(P.pc)/tp*100)+"%";$("pat-pu").textContent="Dólares "+Math.round(Math.abs(P.pu)/tp*100)+"%";
   $("pat-n").textContent=S.cuentas.length+(S.cuentas.length===1?" cuenta":" cuentas");
   $("hs-in").textContent=fmt(t.i,"COP");$("hs-out").textContent=fmt(t.g,"COP");
-  renderTRM();renderCuentas();fillSelects();renderMovs();
+  renderTRM();renderFxAse();renderCuentas();fillSelects();renderMovs();
 }
 function renderTRM(){
   const l=trmLast(),r=trmHoy();
@@ -1160,7 +1193,7 @@ const BOX='<svg viewBox="0 0 64 56" aria-hidden="true"><circle cx="38" cy="12" r
 const fmt2=(v,cur)=>(v<0?"−":"")+(cur==="USD"?"US$ ":"$ ")+nfc(2).format(Math.abs(v));
 const OJO=v=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'+(v?"":'<path d="M3 3l18 18"/>')+'</svg>';
 const pvc=(id,t)=>S.verC.has(id)?t:String(t).replace(/−/,"").replace(/[0-9][0-9.,]*/,"••••••");
-function bchip(c,cur,bid,nombre,col){const sin=!bid&&bolsDe(c,cur).length,p=pocket1(c,cur,bid),r=sin?0:diaria(c),ea=sin?0:Number(c.tasa_ea)||0,dia=p.saldo>0?p.saldo*r:0,bo=bid?bolsillo(bid):null,tot=p.rend+(Number(bo?bo.rendimiento_inicial:c.rendimiento_inicial)||0);
+function bchip(c,cur,bid,nombre,col){const p=pocket1(c,cur,bid),ea=eaDe(c,cur,bid),r=diariaEa(ea),dia=p.saldo>0?p.saldo*r:0,bo=bid?bolsillo(bid):null,tot=p.rend+(Number(bo?bo.rendimiento_inicial:c.rendimiento_inicial)||0);
   return '<div class="brow2" style="--bc:'+esc(col)+'"><div class="bico">'+BOX+(ea>0?'<span class="bbadge">'+esc(nfc(2).format(ea))+'%</span>':'')+'</div><div class="binfo"><span class="bn">'+esc(nombre)+'</span><b class="bs">'+esc(pvc(c.id,fmt2(p.saldo,cur)))+'</b>'+
     (ea>0?'<span class="bup">↑ '+esc(pvc(c.id,fmt2(tot,cur)))+'</span><span class="bday">Hoy +'+esc(pvc(c.id,fmt2(dia,cur)))+' · se suma mañana</span>':'<span class="bday">Sin rendimiento</span>')+'</div></div>'}
 function renderBolsillos(){const c=cuenta(S.fcuenta),st=$("bstrip");
@@ -1170,7 +1203,7 @@ function renderBolsillos(){const c=cuenta(S.fcuenta),st=$("bstrip");
   const ec=S.editId?cuenta(S.editId):null,show=!!ec&&!esTarjeta(ec);$("bman").hidden=!show;$("bman-hint").hidden=!!ec||$("c-tipo").value==="Tarjeta de crédito";
   if(show){const bs=bolsDe(ec);$("b-moneda-l").hidden=ec.moneda!=="MULTI";const bc=ec.moneda==="MULTI"?(S.bmon||"COP"):ec.moneda;$("b-cur-l").textContent=bc;$("b-saldo").dataset.cur=bc;
     document.querySelectorAll("#b-moneda button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.v===bc)));
-    $("bman-list").innerHTML=bs.length?bs.map(b=>{const cur=b.moneda||monedas(ec)[0];return '<div class="brow"><input value="'+esc(b.nombre)+'" data-bren="'+esc(b.id)+'" maxlength="30" aria-label="Nombre del bolsillo"><label class="rimini">Saldo inicial'+(b.fecha_apertura?' ('+esc(fechaCorta(b.fecha_apertura))+')':'')+'<input class="money" data-cur="'+esc(cur)+'" inputmode="decimal" data-bini="'+esc(b.id)+'" value="'+esc(nfx.format(Number(b.saldo_inicial)||0))+'" placeholder="0"></label><label class="rimini">↑ Rendimiento acumulado<input class="money" data-cur="'+esc(cur)+'" inputmode="decimal" data-brend="'+esc(b.id)+'" value="'+esc(Number(b.rendimiento_inicial)?nfx.format(b.rendimiento_inicial):"")+'" placeholder="0"></label><span class="num">'+esc(fmt(pocket1(ec,cur,b.id).saldo,cur))+(diaria(ec)>0?'<small style="display:block;color:var(--in);font-size:.7rem">+'+esc(fmt(Math.max(0,pocket1(ec,cur,b.id).saldo)*diaria(ec),cur))+' hoy</small>':'')+'</span><span class="muted" style="font-size:.75rem">'+(ec.moneda==="MULTI"?esc(cur):"")+'</span><button type="button" class="ghost" data-bdel="'+esc(b.id)+'" aria-label="Eliminar bolsillo" title="Eliminar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div>'}).join(""):'<div class="muted" style="font-size:.85rem;padding:6px 0">Esta cuenta aún no tiene bolsillos.</div>'}}
+    $("bman-list").innerHTML=bs.length?bs.map(b=>{const cur=b.moneda||monedas(ec)[0];return '<div class="brow"><input value="'+esc(b.nombre)+'" data-bren="'+esc(b.id)+'" maxlength="30" aria-label="Nombre del bolsillo"><label class="rimini">Saldo inicial'+(b.fecha_apertura?' ('+esc(fechaCorta(b.fecha_apertura))+')':'')+'<input class="money" data-cur="'+esc(cur)+'" inputmode="decimal" data-bini="'+esc(b.id)+'" value="'+esc(nfx.format(Number(b.saldo_inicial)||0))+'" placeholder="0"></label><label class="rimini">Tasa E.A. %<input class="money" data-cur="%" inputmode="decimal" data-btasa="'+esc(b.id)+'" value="'+esc(eaBol(b)!=null?nfx.format(eaBol(b)):"")+'" placeholder="Igual a la cuenta ('+esc(nfx.format(Number(ec.tasa_ea)||0))+'%)"></label><label class="rimini">↑ Rendimiento acumulado<input class="money" data-cur="'+esc(cur)+'" inputmode="decimal" data-brend="'+esc(b.id)+'" value="'+esc(Number(b.rendimiento_inicial)?nfx.format(b.rendimiento_inicial):"")+'" placeholder="0"></label><span class="num">'+esc(fmt(pocket1(ec,cur,b.id).saldo,cur))+(eaDe(ec,cur,b.id)>0?'<small style="display:block;color:var(--in);font-size:.7rem">'+esc(nfc(2).format(eaDe(ec,cur,b.id)))+'% E.A. · +'+esc(fmt(Math.max(0,pocket1(ec,cur,b.id).saldo)*diariaEa(eaDe(ec,cur,b.id)),cur))+' hoy</small>':'')+'</span><span class="muted" style="font-size:.75rem">'+(ec.moneda==="MULTI"?esc(cur):"")+'</span><button type="button" class="ghost" data-bdel="'+esc(b.id)+'" aria-label="Eliminar bolsillo" title="Eliminar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div>'}).join(""):'<div class="muted" style="font-size:.85rem;padding:6px 0">Esta cuenta aún no tiene bolsillos.</div>'}}
 function confirmar(t,p,soloOk){return new Promise(res=>{const m=$("cf"),si=$("cf-si"),no=$("cf-no"),prev=document.activeElement;$("cf-t").textContent=t;$("cf-p").textContent=p;
   si.hidden=!!soloOk;no.textContent=soloOk?"Entendido":"Cancelar";m.hidden=false;(soloOk?no:no).focus();
   const fin=v=>{m.hidden=true;si.onclick=no.onclick=m.onclick=null;document.removeEventListener("keydown",kd);if(prev&&prev.focus)prev.focus();res(v)};
@@ -1294,7 +1327,7 @@ function renderDashboard(){
   $("k-net-s").textContent=(t.i>0?"Ahorras el "+Math.round(net/t.i*100)+"%":"Sin ingresos")+(rm>0?" · incluye "+fmtShort(rm,cur)+" de rendimientos":"");
   $("k-tc").textContent=fmt(P.tc,cur);const tcs=S.cuentas.filter(esTarjeta),av=avisos();$("k-tc-s").textContent=tcs.length?(av.length?"⚠ "+av[0].c.nombre+" "+cuandoTxt(av[0].dias):tcs.length+(tcs.length===1?" tarjeta":" tarjetas")+" al día"):"Sin tarjetas";
   document.querySelectorAll("[data-kpi]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.kpi===S.dsel)));
-  renderDetalle(cur,mes,t);renderIngresos(cur,mes);renderCierre(cur,mes,t);
+  renderDetalle(cur,mes,t);renderIngresos(cur,mes);renderCierre(cur,mes,t);renderAsesor(cur,mes,t);
   const meses=[];for(let k=5;k>=0;k--)meses.push(shiftMes(mes,-k));const data=meses.map(m=>Object.assign({m},totMes(m,cur)));
   const mx=Math.max(1,...data.map(d=>Math.max(d.i,d.g))),step=niceStep(mx/4),top=Math.ceil(mx/step)*step;
   const W=600,H=260,L=64,R=8,T=34,B=28,pw=W-L-R,ph=H-T-B,gw=pw/6,bw=Math.min(26,gw*.3);
@@ -1331,6 +1364,73 @@ function renderDashboard(){
 /* Gráfico de columnas: items=[[nombre,valor,color,delta|null]]; tocar una columna filtra (attr). */
 function colChart(items,o){const mx=Math.max(...items.map(x=>x[1]),0)||1;
   return '<div class="colc'+(o.an?' an':'')+(o.sel&&items.some(x=>x[0]===o.sel)?' has-sel':'')+'" role="group" aria-label="Filtrar '+o.label+' por categoría">'+items.map(([k,v,c,d])=>'<button type="button" class="cc" '+o.attr+'="'+esc(k)+'" aria-pressed="'+(o.sel===k)+'" style="--c:'+c+'" title="'+esc(k)+': '+esc(fmt(v,o.cur))+'"><div class="ct"><b class="cv num">'+esc(fmtShort(v,o.cur))+'</b><span style="--h:'+Math.max(.04,v/mx).toFixed(3)+'"></span></div><div class="cn" lang="es">'+esc(k)+'</div><div class="cp num">'+(o.tot>0?Math.round(v/o.tot*100):0)+'%</div>'+(d!=null?'<div class="cd '+(d>0?"up":"dn")+'">'+(d>0?"▲ ":"▼ ")+Math.abs(Math.round(d*100))+'%</div>':'')+'</button>').join("")+'</div>'}
+
+/* ASESOR — reglas sobre tus datos (no es asesoría personalizada ni garantiza resultados) */
+const usdLiquidos=()=>S.cuentas.filter(c=>!esTarjeta(c)).reduce((a,c)=>a+(monedas(c).includes("USD")?Math.max(0,pocket(c,"USD").saldo):0),0);
+function gastoMensualCop(){const m=hoy().slice(0,7),xs=[1,2,3].map(k=>totMes(shiftMes(m,-k),"COP").g).filter(x=>x>0);return xs.length?xs.reduce((a,x)=>a+x,0)/xs.length:0}
+function analisisFx(){const l=trmLast();if(!l||S.trm.length<20)return null;
+  const live=S.fx&&Number(S.fx.COP)>0?Number(S.fx.COP):null,cur=live||l[2],d=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+  const win=n=>{const v=S.trm.filter(p=>p[0]>=d(n)).map(p=>p[2]);return v.length>=10?v:S.trm.map(p=>p[2])};
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,w=win(180),w90=win(90),w30=win(30),w7=win(7);
+  const mn=Math.min(...w,cur),mx=Math.max(...w,cur),a90=avg(w90),a30=avg(w30),a7=avg(w7),pc=w.filter(x=>x<=cur).length/w.length;
+  const sorted=w.slice().sort((a,b)=>a-b),p70=sorted[Math.floor(sorted.length*.7)];
+  const tipo=pc>=.7&&cur>=a90*.995?"good":pc>=.4?"mid":"wait";
+  return{cur,live:!!live,mn,mx,a90,a30,a7,pc,tipo,objetivo:Math.max(a90,p70),mom:a7/a30-1}}
+function renderFxAse(){const el=$("fx-ase"),a=analisisFx();if(!el)return;if(!a){el.hidden=true;return}
+  const U=usdLiquidos(),G=gastoMensualCop(),F=v=>esc(fmt(Math.round(v),"COP")),n2=v=>nfc(2).format(v);
+  const rango=a.mx-a.mn||1,pos=v=>Math.max(0,Math.min(100,(v-a.mn)/rango*100)).toFixed(1);
+  const dv=(a.cur/a.a90-1)*100,pcT=Math.round(a.pc*100);
+  const VD={good:["● Buen momento","good"],mid:["● Momento regular","mid"],wait:["● Mejor esperar","wait"]}[a.tipo];
+  const por=(f)=>U>0?" (≈ US$ "+esc(nfc(0).format(U*f))+" → "+F(U*f*a.cur)+")":"";
+  let why,steps;
+  if(a.tipo==="good"){why="El dólar está más alto que en el <b>"+pcT+"%</b> de los últimos 6 meses y "+(dv>=0?"<b>"+dv.toFixed(1)+"% por encima</b>":"cerca")+" de su promedio de 3 meses: cada dólar te rinde más pesos de lo normal.";
+    steps=["<b>Ahora:</b> cambia cerca del 60% de lo que tengas pensado convertir"+por(.6)+".","<b>Resto en 2 tramos</b>, uno por semana, por si el dólar sigue subiendo.","Si ya tienes 3 meses de gastos en pesos, deja lo demás en dólares como cobertura; no hay afán."]}
+  else if(a.tipo==="mid"){why="El dólar está en la zona media: más alto que el <b>"+pcT+"%</b> de los últimos 6 meses ("+(dv>=0?"+":"")+dv.toFixed(1)+"% vs su promedio de 3 meses). Ni muy caro ni muy barato.";
+    steps=["<b>Cambia solo lo que necesitas</b> para los próximos 30 días"+(G>0?" (tus gastos van en ~"+F(G)+" al mes)":"")+".","<b>El resto en 3–4 tramos semanales:</b> así promedias el precio y no dependes de acertar el día.","<b>Meta:</b> si pasa de $ "+esc(n2(a.objetivo))+", acelera el cambio."]}
+  else{why="El dólar está barato frente a lo reciente: más bajo que el <b>"+(100-pcT)+"%</b> de los últimos 6 meses ("+dv.toFixed(1)+"% vs su promedio de 3 meses). Cambiar hoy te da menos pesos de lo habitual.";
+    steps=["<b>Cambia solo lo urgente</b> (pagos del mes"+(G>0?", unos "+F(G):"")+").","<b>Deja el resto en dólares</b>, mejor en un bolsillo con rendimiento, mientras el precio se recupera.","<b>Alerta:</b> cuando pase de $ "+esc(n2(a.objetivo))+" cambia por tramos (la tasa de referencia de tus últimos 3 meses)."]}
+  const cs=S.movs.filter(m=>m.tipo==="cambio"&&m.moneda==="USD"&&m.tasa>0&&m.trm_dia>0).slice(-12),hd=cs.length?cs.reduce((x,m)=>x+(m.tasa/m.trm_dia-1),0)/cs.length*100:null;
+  el.hidden=false;el.innerHTML='<div class="fxa-h"><h2 id="h-fxa">¿Cambiar dólares a pesos?</h2><span class="vd '+VD[1]+'">'+VD[0]+'</span></div>'+
+   '<div class="fxa-top"><div><div class="fxa-rate">$ '+esc(n2(a.cur))+'<small>COP por US$ 1</small></div><div class="fxa-sub">'+(a.live?"Mercado ahora":"TRM vigente")+' · US$ 100 = '+F(a.cur*100)+(a.cur>=a.a90?" (+"+F((a.cur-a.a90)*100)+" vs promedio)":" ("+F((a.cur-a.a90)*100)+" vs promedio)")+'</div></div>'+
+   '<div><div class="gauge" role="img" aria-label="Posición del dólar entre el mínimo y el máximo de 6 meses"><i class="av" style="left:'+pos(a.a90)+'%" title="Promedio 3 meses"></i><i class="mk" style="left:'+pos(a.cur)+'%"></i></div><div class="gauge-l"><span>Mín. 6 m · $ '+esc(nfc(0).format(a.mn))+'</span><span>Prom. 3 m · $ '+esc(nfc(0).format(a.a90))+'</span><span>Máx. 6 m · $ '+esc(nfc(0).format(a.mx))+'</span></div></div></div>'+
+   '<p class="fxa-why">'+why+'</p><ol class="fxa-steps">'+steps.map(x=>"<li><span>"+x+"</span></li>").join("")+'</ol>'+
+   (hd!=null?'<p class="fxa-why" style="font-size:.82rem;color:var(--muted)">Tus últimos cambios salieron en promedio <b>'+(hd>=0?"+":"")+hd.toFixed(1)+'%</b> frente a la TRM del día: '+(hd<-1?"compara la tasa que te dan antes de confirmar.":"vas bien con la tasa que consigues.")+'</p>':'')+
+   '<p class="fxa-foot">Lectura basada solo en el historial de la TRM; nadie sabe hacia dónde irá el dólar. Es orientación general, no asesoría personalizada.</p>'}
+function bolsillosPlanos(){const out=[];for(const c of S.cuentas){if(esTarjeta(c))continue;for(const cur of monedas(c)){const bs=bolsDe(c,cur),items=[{bid:"",n:c.nombre+(c.moneda==="MULTI"?" "+cur:"")+(bs.length?" (principal)":"")}].concat(bs.map(b=>({bid:b.id,n:c.nombre+" · "+b.nombre})));
+    for(const it of items){const sv=pocket1(c,cur,it.bid).saldo;if(!(sv>.005))continue;out.push({c,cur,bid:it.bid,n:it.n,sv,ea:eaDe(c,cur,it.bid),cop:conv(sv,cur,"COP")||0})}}}return out}
+function renderAsesor(cur,mes,t){const box=$("d-ase");if(!box)return;const ps=bolsillosPlanos();
+  if(!ps.length){box.hidden=true;return}
+  const L=ps.reduce((a,x)=>a+x.cop,0),G=gastoMensualCop(),P=patrimonio("COP"),F=v=>esc(fmt(Math.round(v),"COP")),sg=[],add=(tp,ic,x)=>sg.push('<div class="sg '+tp+'"><i>'+ic+'</i><div>'+x+'</div></div>');
+  const meses=G>0?L/G:null,mejor=ps.filter(x=>x.cur==="COP"&&x.ea>0).sort((a,b)=>b.ea-a.ea)[0],quieto=ps.filter(x=>x.ea<=0&&x.cop>=100000).sort((a,b)=>b.cop-a.cop);
+  const quietoCop=quieto.filter(x=>x.cur==="COP"),sumQ=quietoCop.reduce((a,x)=>a+x.cop,0);
+  // 1. colchón
+  if(G>0){if(meses<3)add("w","🛟","Tu colchón cubre <b>"+meses.toFixed(1)+" meses</b> de gastos (~"+F(G)+" al mes). La meta mínima son 3 meses: <b>"+F(3*G)+"</b>. Faltan "+F(3*G-L)+". Crea un bolsillo «Emergencias» en tu mejor tasa y págate primero ahí cada mes.");
+    else if(meses<6)add("n","🛟","Colchón de <b>"+meses.toFixed(1)+" meses</b>: ya pasaste el mínimo. Lo ideal son 6 ("+F(6*G)+") si tus ingresos varían. Mantén ese fondo en un bolsillo que rinda y que puedas sacar el mismo día.");
+    else add("o","🛟","Tu colchón cubre <b>"+meses.toFixed(1)+" meses</b>: el fondo de emergencia está completo. Lo que pase de "+F(6*G)+" puede trabajar en metas de más plazo.")}
+  // 2. plata quieta
+  if(sumQ>0){const dejar=Math.min(sumQ,G>0?G:0),mover=sumQ-dejar;
+    if(mejor&&mover>=100000)add("o","💤","Tienes <b>"+F(sumQ)+"</b> quietos ("+quietoCop.slice(0,3).map(x=>esc(x.n)).join(", ")+"). Deja unos "+F(dejar)+" para el mes y mueve <b>"+F(mover)+"</b> a «"+esc(mejor.n)+"» al "+esc(nfc(2).format(mejor.ea))+"% E.A.: ganarías cerca de <b>"+F(mover*mejor.ea/100/12)+" al mes</b> ("+F(mover*mejor.ea/100)+" al año).");
+    else if(!mejor)add("w","💤","Tienes <b>"+F(sumQ)+"</b> sin rendir y ningún bolsillo con tasa. Pon tu plata en una billetera, fiducuenta o cuenta de ahorro que pague rendimiento (suelen pagar varios puntos más que una cuenta tradicional) y crea el bolsillo aquí con su tasa.")}
+  const qU=quieto.filter(x=>x.cur==="USD"),sU=qU.reduce((a,x)=>a+x.sv,0);
+  if(sU>=50)add("n","💵","Tienes <b>US$ "+esc(nfc(0).format(sU))+"</b> sin rendimiento. Si no los vas a cambiar pronto, déjalos en un bolsillo en dólares con tasa propia; y mira la tarjeta «¿Cambiar dólares?» en Inicio para decidir el momento.");
+  // 3. brecha de tasas
+  for(const cu of ["COP","USD"]){const xs=ps.filter(x=>x.cur===cu&&x.ea>0),mj=xs.slice().sort((a,b)=>b.ea-a.ea)[0],po=xs.filter(x=>mj&&mj.ea-x.ea>=1.5).sort((a,b)=>b.cop*(mj.ea-b.ea)-a.cop*(mj.ea-a.ea))[0];
+    if(po&&po.cop>=300000){add("n","🔁","«"+esc(po.n)+"» rinde "+esc(nfc(2).format(po.ea))+"% y «"+esc(mj.n)+"» "+esc(nfc(2).format(mj.ea))+"%. Si ese dinero no es para algo de corto plazo, moverlo te daría ≈ <b>"+F(po.cop*(mj.ea-po.ea)/100)+" más al año</b>.");break}}
+  // 4. deuda
+  if(P.tc>0)add("w","💳","Debes <b>"+F(P.tc)+"</b> en tarjetas. Pagar deuda de tarjeta (intereses que suelen superar el 25% E.A.) rinde más que cualquier bolsillo"+(L>=P.tc?": con lo que tienes podrías saldarla hoy.":"."));
+  // 5. excedente
+  if(G>0&&L>6*G*1.3)add("o","📈","Te sobran ≈ <b>"+F(L-6*G)+"</b> sobre tu colchón de 6 meses. Según el plazo: menos de 1 año, CDT o fiducuenta; de 1 a 3 años, fondos de inversión de renta fija; más de 3, ETFs diversificados comprando por cuotas mensuales. Compara tasas vigentes y no pongas todo en un solo lugar.");
+  // 6. mezcla de monedas
+  const tot=Math.abs(P.pc)+Math.abs(P.pu);
+  if(tot>0&&P.pu/tot<.08&&L>2e6)add("n","🌎","Casi todo está en pesos. Tener entre 10% y 30% en dólares te protege si el peso se devalúa, sobre todo si planeas viajes o compras en dólares.");
+  else if(tot>0&&P.pu/tot>.7)add("n","🌎","Más del "+Math.round(P.pu/tot*100)+"% está en dólares, pero tus gastos son en pesos: si el dólar baja, tu poder de compra baja. Revisa la tarjeta de cambio para ir convirtiendo por tramos.");
+  // 7. sin bolsillos / inflación
+  if(!S.bols.length&&ps.length)add("n","🎯","Aún no tienes bolsillos. Crea uno por meta (Emergencias, Viaje, Impuestos…) con su propia tasa, en la cuenta ✎ → Bolsillos: verás cuánto rinde cada objetivo.");
+  if(mejor)add("n","📉","Tu mejor tasa en pesos es <b>"+esc(nfc(2).format(mejor.ea))+"% E.A.</b>: compárala con la inflación anual vigente: si rinde menos, tu plata pierde poder de compra aunque el saldo suba.");
+  if(!sg.length){box.hidden=true;return}
+  box.hidden=false;box.innerHTML='<div class="card-head ase-h"><h2>Asesor: qué hacer con tu plata</h2><span class="muted" style="font-size:.8rem;font-weight:600">Según tus saldos de hoy</span></div>'+
+   '<div class="ase-kpis"><div><span>Disponible (sin tarjetas)</span><b>'+F(L)+'</b></div><div><span>Quieto sin rendir</span><b>'+F(quieto.reduce((a,x)=>a+x.cop,0))+'</b></div>'+(meses!=null?'<div><span>Colchón</span><b>'+meses.toFixed(1)+' meses</b></div>':'')+(mejor?'<div><span>Mejor tasa (COP)</span><b>'+esc(nfc(2).format(mejor.ea))+'% E.A.</b></div>':'')+'</div>'+
+   '<div class="sug">'+sg.slice(0,7).join("")+'</div><p class="fxa-foot" style="margin-top:10px">Orientación general con tus datos; no es asesoría financiera personalizada ni garantiza resultados. Verifica tasas y condiciones antes de mover dinero.</p>'}
 /* Cierre del mes: resumen, en qué se fue el dinero y sugerencias (reglas simples sobre tus datos). */
 function renderCierre(cur,mes,t){const box=$("d-cierre");if(!box)return;
   const hy=hoy(),enCurso=mes===hy.slice(0,7),futuro=mes>hy.slice(0,7),[y,mo]=mes.split("-").map(Number),dm=new Date(y,mo,0).getDate(),dt=enCurso?+hy.slice(8):dm;
@@ -1495,9 +1595,13 @@ $("f-bol").addEventListener("submit",async e=>{e.preventDefault();const c=cuenta
   const n=$("b-nombre").value.trim(),v=$("b-saldo").value.trim()?val("b-saldo"):0;if(!n){msg.textContent="Escribe el nombre.";return}if(!isFinite(v)||v<0){msg.textContent="Revisa el saldo.";return}
   if(bolsDe(c).some(b=>b.nombre.toLowerCase()===n.toLowerCase())){msg.textContent="Ya existe un bolsillo con ese nombre.";return}
   const cur=c.moneda==="MULTI"?(S.bmon||"COP"):c.moneda;
-  const ok=await guardar(()=>S.store.insert("bolsillos",{id:uid("bol"),cuenta_id:c.id,nombre:n,moneda:cur,saldo_inicial:r2(v),rendimiento_inicial:$("b-rend").value.trim()?r2(val("b-rend")):0,fecha_apertura:hoy(),creado_en:new Date().toISOString(),ejemplo:!!c.ejemplo}),msg,"Bolsillo agregado ✓");
-  if(ok){$("b-nombre").value="";$("b-saldo").value="";$("b-rend").value=""}});
-$("bman-list").addEventListener("change",async e=>{const iid=e.target.dataset.bini;if(iid){const b=bolsillo(iid),v=e.target.value.trim()?parseMoney(e.target.value):0;if(!b||!isFinite(v)||v<0){$("b-msg").textContent="Escribe un saldo válido.";return}await guardar(()=>S.store.update("bolsillos",Object.assign({},b,{saldo_inicial:r2(v)})),$("b-msg"),"Saldo inicial guardado ✓");return}
+  const tb=$("b-tasa").value.trim()?val("b-tasa"):null;if(tb!=null&&(!isFinite(tb)||tb<0||tb>200)){msg.textContent="Revisa la tasa (por ejemplo 10,5).";return}
+  const ok=await guardar(()=>S.store.insert("bolsillos",{id:uid("bol"),cuenta_id:c.id,nombre:n,moneda:cur,saldo_inicial:r2(v),rendimiento_inicial:$("b-rend").value.trim()?r2(val("b-rend")):0,tasa_ea:tb,fecha_apertura:hoy(),creado_en:new Date().toISOString(),ejemplo:!!c.ejemplo}),msg,"Bolsillo agregado ✓");
+  if(ok){$("b-nombre").value="";$("b-saldo").value="";$("b-rend").value="";$("b-tasa").value=""}});
+$("bman-list").addEventListener("change",async e=>{const tid=e.target.dataset.btasa;if(tid){const b=bolsillo(tid),c=b&&cuenta(b.cuenta_id),raw=e.target.value.trim(),v=raw?parseMoney(raw):null;if(!b||!c||(v!=null&&(!isFinite(v)||v<0||v>200))){$("b-msg").style.color="var(--out)";$("b-msg").textContent="Revisa la tasa (por ejemplo 10,5).";return}
+    let tasas="",ea=v==null?null:r2(v);if(ea!=null){const base=eaBol(b)!=null?tasasDe(b):tasasDe(c);if(eaBol(b)==null||r2(eaBol(b))!==ea){const h=base.filter(x=>x.d<hoy());h.push({d:hoy(),ea});tasas=JSON.stringify(h)}else tasas=b.tasas||""}
+    await guardar(()=>S.store.update("bolsillos",Object.assign({},b,{tasa_ea:ea,tasas})),$("b-msg"),ea==null?"Ahora usa la tasa de la cuenta ✓":"Tasa guardada ✓");return}
+  const iid=e.target.dataset.bini;if(iid){const b=bolsillo(iid),v=e.target.value.trim()?parseMoney(e.target.value):0;if(!b||!isFinite(v)||v<0){$("b-msg").textContent="Escribe un saldo válido.";return}await guardar(()=>S.store.update("bolsillos",Object.assign({},b,{saldo_inicial:r2(v)})),$("b-msg"),"Saldo inicial guardado ✓");return}
   const rid=e.target.dataset.brend;if(rid){const b=bolsillo(rid),v=e.target.value.trim()?parseMoney(e.target.value):0;if(!b||!isFinite(v)||v<0)return;await guardar(()=>S.store.update("bolsillos",Object.assign({},b,{rendimiento_inicial:r2(v)})),$("b-msg"),"Rendimiento guardado ✓");return}
   const id=e.target.dataset.bren;if(!id)return;const b=bolsillo(id),n=e.target.value.trim();if(!b||!n||n===b.nombre)return;await guardar(()=>S.store.update("bolsillos",Object.assign({},b,{nombre:n})),$("b-msg"),"Nombre guardado ✓")});
 $("bman-list").addEventListener("click",async e=>{const x=e.target.closest("[data-bdel]");if(!x)return;const id=x.dataset.bdel;
