@@ -935,8 +935,8 @@ function SheetsStore(run){const subs={};let K=window.__K||"";const call=(fn,...a
   config(cb){cb(null)},
   sec:{get:()=>call("getSecurity"),set:d=>call("setSecurity",d||null)},
   clave(){return call("cambiarClave").then(r=>{K=r.k;window.__K=r.k;return r})},
-  // Dólar en vivo (solo en Apps Script): Yahoo COP=X vía el servidor, cada 5 minutos mientras la app está visible
-  fx(cb){const go=()=>{if(document.visibilityState==="visible")call("getUsdCopLive").then(cb).catch(()=>{})};go();setInterval(go,300000);document.addEventListener("visibilitychange",go)}}}
+  // Dólar en vivo (solo en Apps Script): Yahoo COP=X vía el servidor, cada 15 minutos mientras la app está visible
+  fx(cb){const go=()=>{if(document.visibilityState==="visible")call("getUsdCopLive").then(cb).catch(()=>{})};go();setInterval(go,900000);document.addEventListener("visibilitychange",go)}}}
 
 /* 3. UTILIDADES — números en formato colombiano */
 const DEF_CATS=[["Vivienda","gasto"],["Servicios","gasto"],["Mercado","gasto"],["Restaurantes","gasto"],["Transporte","gasto"],["Salud","gasto"],["Educación","gasto"],["Entretenimiento","gasto"],["Ropa y cuidado","gasto"],["Deudas y tarjetas","gasto"],["Envíos a familia","gasto"],["Suscripciones","gasto"],["Otros gastos","gasto"],["Salario","ingreso"],["Trabajo extra","ingreso"],["Inversiones","ingreso"],["Reembolsos","ingreso"],["Otros ingresos","ingreso"]];
