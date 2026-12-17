@@ -1105,7 +1105,7 @@ function renderFx(){const f=S.fx,el=$("fxLine");const v=f&&Number(f.COP),at=f&&n
   if(!(v>0)||!at||isNaN(at)){el.hidden=true;return}
   const hoyB=new Date().toLocaleDateString("en-CA",{timeZone:"America/Bogota"}),diaB=at.toLocaleDateString("en-CA",{timeZone:"America/Bogota"});
   const hora=at.toLocaleTimeString("es-CO",{timeZone:"America/Bogota",hour:"numeric",minute:"2-digit"});
-  el.hidden=false;el.innerHTML='<span class="pill-w">Mercado ahora</span><b>$ '+esc(nfc(2).format(v))+'</b><span>· '+(diaB===hoyB?"hoy ":fmtDay(diaB,{day:"numeric",month:"short"})+" ")+esc(hora)+' · se actualiza cada 5 min</span>'}
+  el.hidden=false;el.innerHTML='<span class="pill-w">Mercado ahora</span><b>$ '+esc(nfc(2).format(v))+'</b><span>· '+(diaB===hoyB?"hoy ":fmtDay(diaB,{day:"numeric",month:"short"})+" ")+esc(hora)+' · se actualiza cada 15 min</span>'}
 function convTRM(side){const r=trmHoy();if(!r)return;
   if(side==="usd"){const v=val("cv-usd");setMoney("cv-cop",isFinite(v)?v*r:null,"COP")}else{const v=val("cv-cop");setMoney("cv-usd",isFinite(v)?v/r:null,"USD")}}
 function trmVisible(){if(!S.trmDays)return S.trm;const l=trmLast();if(!l)return[];const cut=parseDay(l[0]).getTime()-S.trmDays*864e5;return S.trm.filter(p=>parseDay(p[0]).getTime()>=cut)}
