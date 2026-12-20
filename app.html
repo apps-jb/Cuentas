@@ -1528,6 +1528,27 @@ function salirEdicion(){cerrarForm(false)}
 
 /* 7. EVENTOS */
 // Al salir de un campo de cifra lo deja en formato colombiano: 1234567,5 → 1.234.567,5
+// Formato de miles mientras se escribe (1.234.567,89): el punto lo pone la app; si escribes "." o "," queda como coma decimal.
+document.addEventListener("beforeinput",e=>{const t=e.target;if(t.classList&&t.classList.contains("money"))t._prev=t.value},true);
+document.addEventListener("input",e=>{const t=e.target;if(!t.classList||!t.classList.contains("money"))return;
+  let v=t.value,pos=t.selectionStart==null?v.length:t.selectionStart;const it=e.inputType||"",prev=t._prev;t._prev=null;
+  if(/Paste|Drop/.test(it)||pos==null){const n=parseMoney(v);if(isFinite(n)){t.value=fmtInput(r2(n),t.dataset.cur);try{t.setSelectionRange(t.value.length,t.value.length)}catch(_){}}return}
+  if(prev!=null&&prev.length===v.length+1){if(it==="deleteContentBackward"&&prev[pos]==="."&&pos>0){v=v.slice(0,pos-1)+v.slice(pos);pos--}else if(it==="deleteContentForward"&&prev[pos]===".")v=v.slice(0,pos)+v.slice(pos+1)}
+  let left=v.slice(0,pos),right=v.slice(pos);
+  if(it==="insertText"&&(e.data==="."||e.data===",")&&left.endsWith(e.data))left=left.slice(0,-1)+"\u0001";
+  const clean=x=>x.replace(/\./g,"").replace(/,/g,"\u0001").replace(/[^\d\u0001-]/g,"");
+  let s=clean(left)+"\u0002"+clean(right);
+  const neg=/^-/.test(s.replace("\u0002",""));s=s.replace(/-/g,"");
+  const k=s.indexOf("\u0001");if(k>-1)s=s.slice(0,k+1)+s.slice(k+1).replace(/\u0001/g,"");
+  const [ip,fp]=s.split("\u0001");
+  let intDigits=ip.replace("\u0002",""),car=ip.indexOf("\u0002");let lead=0;
+  while(intDigits.length>1&&intDigits[0]==="0"){intDigits=intDigits.slice(1);lead++}
+  let out=(neg?"-":"")+intDigits.replace(/\B(?=(\d{3})+(?!\d))/g,".");
+  let sig; // dígitos/coma antes del cursor
+  if(car>-1)sig=Math.max(0,car-lead);
+  if(fp!=null){let f=fp;const c2=f.indexOf("\u0002");f=f.replace("\u0002","").slice(0,2);out+=(intDigits===""?"0":"")+","+f;if(intDigits==="")intDigits="0";if(c2>-1)sig=intDigits.length+1+Math.min(c2,2)}
+  t.value=out;let p=0,n=0;const st=neg?1:0;p=st;while(p<out.length&&n<(sig||0)){if(out[p]!==".")n++;p++}
+  try{t.setSelectionRange(p,p)}catch(_){}},true);
 document.addEventListener("focusout",e=>{const t=e.target;if(!t.classList||!t.classList.contains("money"))return;const v=parseMoney(t.value);if(isFinite(v))t.value=fmtInput(r2(v),t.dataset.cur)});
 document.addEventListener("click",async e=>{
   const t=e.target;
