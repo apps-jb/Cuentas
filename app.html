@@ -299,7 +299,7 @@ footer{font-size:.78rem;color:var(--muted);text-align:center;font-weight:600}
 .lock.con-bio{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 @media (max-height:760px){.lock.con-bio .box{gap:9px}.lock.con-bio .pad{gap:8px 12px}.lock.con-bio .pad button{height:58px;border-radius:29px}.lock.con-bio .logo{width:64px;height:64px}}
 @media (prefers-reduced-motion:reduce){#pin-submit[aria-busy="true"] svg{animation:none}}
-.lockbtn{background:var(--surface);border:0;border-radius:12px;width:38px;height:38px;display:grid;place-items:center;color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
+.lockbtn{background:var(--surface);border:0;border-radius:12px;width:38px;height:38px;display:grid;place-items:center;padding:0;color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
 .lockbtn[hidden]{display:none}
 header.top .tabs{margin-left:auto}a.lockbtn[aria-current="page"]{background:var(--ink);color:var(--surface)}
 
@@ -720,14 +720,16 @@ main[data-view="dashboard"] .card .card-head h2::before{width:50px;height:50px;b
 .tema button[aria-pressed="true"]{background:linear-gradient(140deg,#4338CA,#7C3AED);color:#fff}
 .aj-n{margin:10px 4px 0;font-size:.82rem;color:var(--muted)}
 .aj-g{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
-.aj+.aj{border-top:1px solid var(--line)}
+.aj+.aj,.aj-lk:not([hidden])+.aj{border-top:1px solid var(--line)}
+.aj-lk{display:flex;align-items:center;gap:13px;width:100%;min-height:64px;padding:13px 14px;border:0;border-radius:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.aj-lk[hidden]{display:none}.aj-lk:hover{background:var(--surface-2)}.aj-lk:focus-visible{outline:2.5px solid var(--brand);outline-offset:-3px;border-radius:18px}
 .aj summary{display:flex;align-items:center;gap:13px;padding:13px 14px;cursor:pointer;list-style:none;min-height:64px;-webkit-tap-highlight-color:transparent}
 .aj summary::-webkit-details-marker{display:none}
 .aj summary:hover{background:var(--surface-2)}
 .aj summary:focus-visible{outline:2.5px solid var(--brand);outline-offset:-3px;border-radius:18px}
 .aj-i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:#fff}.aj-i svg{width:20px;height:20px}
-.aj summary span{flex:1;min-width:0}.aj summary b{display:block;font-size:.95rem;font-weight:700;line-height:1.3}
-.aj summary small{display:block;font-size:.8rem;color:var(--muted);line-height:1.35}
+.aj summary span,.aj-lk span{flex:1;min-width:0}.aj summary b,.aj-lk b{display:block;font-size:.95rem;font-weight:700;line-height:1.3}
+.aj summary small,.aj-lk small{display:block;font-size:.8rem;color:var(--muted);line-height:1.35}
 .aj-f{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .2s var(--ease)}.aj[open] .aj-f{transform:rotate(90deg)}
 .aj-b{padding:4px 14px 18px}.aj-b p{margin:0 0 14px;font-size:.86rem;color:var(--muted)}
 .aj-b form.f{grid-template-columns:minmax(0,1fr);margin-top:0}
@@ -763,6 +765,7 @@ main[data-view="dashboard"] .card .card-head h2::before{width:50px;height:50px;b
     <p class="aj-n" id="tema-n"></p>
     <h3>Seguridad</h3>
     <div class="aj-g">
+      <button type="button" class="aj-lk" id="btn-lock" hidden><i class="aj-i" style="--c:#E11D48"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></i><span><b>Bloquear la app</b><small>Vuelve a pedir el PIN</small></span></button>
       <details class="aj" name="aj">
         <summary><i class="aj-i" style="--c:#4F46E5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><span><b>PIN de entrada</b><small id="seg-estado"></small></span><svg class="aj-f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
         <div class="aj-b">
@@ -832,8 +835,7 @@ main[data-view="dashboard"] .card .card-head h2::before{width:50px;height:50px;b
       <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
       <a href="#dashboard" data-tab="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Dashboard</a>
     </nav>
-    <button type="button" class="lockbtn" id="btn-ajustes" aria-label="Ajustes" title="Ajustes" aria-haspopup="dialog" aria-controls="ajustes" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-    <button type="button" class="lockbtn" id="btn-lock" hidden aria-label="Bloquear la app" title="Bloquear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+    <button type="button" class="lockbtn" id="btn-ajustes" aria-label="Menú" title="Menú" aria-haspopup="dialog" aria-controls="ajustes" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
 
   <div id="estado" class="notice" data-kind="info">Cargando tus datos…</div>
@@ -1869,7 +1871,7 @@ async function bioPosible(){try{return !!(window.PublicKeyCredential&&await Publ
 function lockDots(){const n=(L.who&&(pinDe(L.sec,L.who)||{}).len)||4;$("lock-dots").innerHTML=Array.from({length:n},(_,i)=>'<i class="'+(i<L.buf.length?"on":"")+'"></i>').join("")}
 const bioMio=()=>L.marco?!!L.who&&L.marco.u===L.who:!!bioId()&&(!lsGet("coe-bio-u")||lsGet("coe-bio-u")===L.who);
 function pintarLock(){$("lock-quien").innerHTML=chipsQuien(L.who);$("lock-quien").hidden=!!L.fijo;$("lock-pad").hidden=$("lock-dots").hidden=!L.who;$("lock-bio").hidden=!!L.marco||!L.who||!bioMio();if(L.marco){$("lock").classList.toggle("con-bio",bioMio());afuera({cjc:"bio-boton",ver:bioMio()})}lockDots();
-  if(Date.now()<L.until)return;$("lock-p").textContent=!L.who?"¿Quién eres?":"Ingresa tu PIN, "+nomDe(L.who)+(bioId()?"":" · Face ID se activa en Ajustes ⚙ → Seguridad")}
+  if(Date.now()<L.until)return;$("lock-p").textContent=!L.who?"¿Quién eres?":"Ingresa tu PIN, "+nomDe(L.who)+(bioId()?"":" · Face ID se activa en el menú ☰ → Seguridad")}
 function bloquear(){if(!L.sec)return;L.locked=true;L.me=null;L.buf="";const g=lsGet("cjc-quien");if(L.fijo)L.who=L.fijo;else if(!L.who&&nomDe(g))L.who=g;$("lock").hidden=false;document.body.classList.add("lock-hide");pintarLock()}
 function abrir(){L.locked=false;if(L.marco)afuera({cjc:"bio-boton",ver:false});if(L.sec&&L.who){L.me=L.who;lsSet("cjc-quien",L.who);if(S.store)renderSeg()}L.buf="";L.fails=0;$("lock").hidden=true;document.body.classList.remove("lock-hide")}
 async function probarPin(){const pin=L.buf,u=L.who,p=pinDe(L.sec,u);if(!p||Date.now()<L.until)return;
@@ -1896,7 +1898,7 @@ $("lock-quien").addEventListener("click",e=>{const b=e.target.closest("[data-qui
 $("seg-quien").addEventListener("click",e=>{const b=e.target.closest("[data-quien]");if(b){L.quienSeg=b.dataset.quien;renderSeg()}});
 $("lock-pad").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)teclaPin(b.dataset.k)});
 document.addEventListener("keydown",e=>{if(!L.locked||$("lock").hidden)return;if(/^\d$/.test(e.key))teclaPin(e.key);else if(e.key==="Backspace")teclaPin("⌫")});
-$("lock-bio").addEventListener("click",bioEntrar);$("btn-lock").addEventListener("click",bloquear);
+$("lock-bio").addEventListener("click",bioEntrar);$("btn-lock").addEventListener("click",()=>{verAjustes(false);bloquear()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)L.hiddenAt=Date.now();else if(L.sec&&!L.locked&&L.hiddenAt&&Date.now()-L.hiddenAt>120000)bloquear()});
 // Antes de guardar se vuelve a leer lo que hay en la base, para no pisar un PIN que la otra persona cambió desde su aparato.
 $("f-pin").addEventListener("submit",async e=>{e.preventDefault();if(pinOcupado)return;const msg=$("pin-msg"),a=$("pin-actual").value,n=$("pin-nuevo").value,r=$("pin-rep").value,u=L.me||L.quienSeg;
