@@ -1,4 +1,18 @@
 <title>Mo$art</title>
+<script>
+/* TEMA — automático (el del aparato), claro u oscuro. Va antes del CSS para no mostrar un destello del otro tema.
+   Se guarda aquí y también en la página de afuera (index.html), porque el iPhone puede borrar lo que se guarda dentro del marco de Google. */
+(function(){
+  var AFUERA="https://apps-jb.github.io",KEY="cjc-tema",T=window.TEMA={v:"auto",alCambiar:null};
+  function pintar(v){T.v=v==="light"||v==="dark"?v:"auto";var h=document.documentElement;if(T.v==="auto")h.removeAttribute("data-theme");else h.setAttribute("data-theme",T.v);if(T.alCambiar)T.alCambiar()}
+  function guardar(){try{localStorage.setItem(KEY,T.v)}catch(e){}}
+  function decir(o){try{if(window.top!==window)window.top.postMessage(o,AFUERA)}catch(e){}}
+  T.poner=function(v){pintar(v);guardar();decir({cjc:"tema-guardar",t:T.v})};
+  try{var g=localStorage.getItem(KEY);if(g)pintar(g)}catch(e){}
+  window.addEventListener("message",function(e){var d=e.data;if(e.source!==window.top||e.origin!==AFUERA||!d||d.cjc!=="tema")return;pintar(d.t);guardar()});
+  decir({cjc:"tema?"});
+})();
+</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
@@ -261,18 +275,6 @@ td{padding:10px 12px;border-top:1px solid var(--line);font-weight:600}
 td.r,th.r{text-align:right}
 td.nw{white-space:nowrap}
 
-.sheets-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media (max-width:760px){.sheets-cards{grid-template-columns:minmax(0,1fr)}}
-.sc{border-radius:18px;padding:16px;text-align:left;background:var(--surface-2);border:2px solid transparent;display:flex;flex-direction:column;gap:4px;font-weight:600}
-.sc b{font-size:1rem;font-family:var(--f-num)}
-.sc[aria-pressed="true"]{border-color:var(--in);background:var(--in-soft)}
-.sheet table{font-family:var(--f-num);font-size:.76rem}
-.sheet th{font-family:var(--f-num);text-transform:none;letter-spacing:0;font-size:.74rem;color:var(--ink);background:var(--in-soft)}
-.sheet th.col{background:var(--grid);color:var(--muted);text-align:center;font-weight:600;padding:3px 8px}
-.sheet td,.sheet th{border-right:1px solid var(--line);white-space:nowrap;padding:6px 10px;font-weight:500}
-.sheet td.rn,.sheet th.rn{background:var(--grid);color:var(--muted);text-align:center;width:36px}
-.status{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--brand-soft);color:var(--brand)}
-.status i{width:8px;height:8px;border-radius:50%;background:currentColor}
 footer{font-size:.78rem;color:var(--muted);text-align:center;font-weight:600}
 @media (prefers-reduced-motion:no-preference){.hb .bar span,.split i{transition:width .5s ease}.act,.acct{transition:transform .15s ease}.act:active,.acct:active{transform:scale(.97)}}
 
@@ -687,6 +689,40 @@ main[data-view="dashboard"] .card .card-head h2::before{width:50px;height:50px;b
 .notice[data-kind="warn"]::before{content:"";flex:none;width:46px;height:46px;background:var(--mz-preocupado) center/contain no-repeat}
 #m-done:not(:empty){display:flex;align-items:center;gap:10px}
 #m-done:not(:empty)::before{content:"";flex:none;width:46px;height:46px;background:var(--mz-feliz) center/contain no-repeat}
+/* Ajustes: menú lateral */
+.ajp{position:fixed;inset:0;z-index:80;visibility:hidden;transition:visibility 0s .3s}
+.ajp.on{visibility:visible;transition-delay:0s}
+.lock-hide .ajp{visibility:hidden}
+.ajp-f{position:absolute;inset:0;background:rgba(11,13,20,.5);opacity:0;transition:opacity .3s var(--ease)}
+.ajp-m{position:absolute;inset:0 0 0 auto;width:min(410px,90vw);background:var(--bg);border-radius:24px 0 0 24px;box-shadow:0 0 0 1px var(--line),-24px 0 60px -20px rgba(11,13,20,.45);transform:translateX(105%);transition:transform .3s var(--ease);
+  overflow-y:auto;overscroll-behavior:contain;padding:calc(16px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 18px}
+.ajp.on .ajp-f{opacity:1}.ajp.on .ajp-m{transform:none}
+.con-ajp{overflow:hidden}
+.ajp-h{display:flex;align-items:center;gap:12px}.ajp-h h2{flex:1;font-size:1.3rem;font-weight:800}
+.ajp-h .lockbtn{width:44px;height:44px}
+.ajp-m>h3{font-size:.9rem;font-weight:700;color:var(--ink-2);margin:24px 4px 10px}
+.tema{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tema button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px 12px;border-radius:16px;font-size:.84rem;background:var(--surface);color:var(--ink-2);box-shadow:var(--shadow);transition:background-color .15s var(--ease),color .15s var(--ease)}
+.tema svg{width:24px;height:24px}
+.tema button[aria-pressed="true"]{background:linear-gradient(140deg,#4338CA,#7C3AED);color:#fff}
+.aj-n{margin:10px 4px 0;font-size:.82rem;color:var(--muted)}
+.aj-g{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.aj+.aj{border-top:1px solid var(--line)}
+.aj summary{display:flex;align-items:center;gap:13px;padding:13px 14px;cursor:pointer;list-style:none;min-height:64px;-webkit-tap-highlight-color:transparent}
+.aj summary::-webkit-details-marker{display:none}
+.aj summary:hover{background:var(--surface-2)}
+.aj summary:focus-visible{outline:2.5px solid var(--brand);outline-offset:-3px;border-radius:18px}
+.aj-i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:#fff}.aj-i svg{width:20px;height:20px}
+.aj summary span{flex:1;min-width:0}.aj summary b{display:block;font-size:.95rem;font-weight:700;line-height:1.3}
+.aj summary small{display:block;font-size:.8rem;color:var(--muted);line-height:1.35}
+.aj-f{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .2s var(--ease)}.aj[open] .aj-f{transform:rotate(90deg)}
+.aj-b{padding:4px 14px 18px}.aj-b p{margin:0 0 14px;font-size:.86rem;color:var(--muted)}
+.aj-b form.f{grid-template-columns:minmax(0,1fr);margin-top:0}
+.aj-b button{min-height:44px}
+.aj-q{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+#f-pin:has(#pin-actual-l[hidden])+.aj-q{display:none}
+.aj-b .sin-pin{display:none;margin:0}#seg-extra[hidden]+.sin-pin{display:block}
+@media (prefers-reduced-motion:reduce){.ajp,.ajp-f,.ajp-m,.aj-f{transition:none}}
 </style>
 
 <div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lock-t">
@@ -701,6 +737,80 @@ main[data-view="dashboard"] .card .card-head h2::before{width:50px;height:50px;b
     <button type="button" class="bio" id="lock-bio" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.5 1 4.5 1 6 0"/></svg>Usar Face ID / huella</button>
   </div>
 </div>
+<div class="ajp" id="ajustes" inert>
+  <div class="ajp-f" id="aj-fondo"></div>
+  <aside class="ajp-m" role="dialog" aria-modal="true" aria-labelledby="aj-t">
+    <div class="ajp-h"><div class="logo" aria-hidden="true"></div><h2 id="aj-t">Ajustes</h2><button type="button" class="lockbtn" id="aj-x" aria-label="Cerrar ajustes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <h3 id="aj-h-tema">Apariencia</h3>
+    <div class="tema" id="tema" role="group" aria-labelledby="aj-h-tema">
+      <button type="button" data-tema="auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Automático</button>
+      <button type="button" data-tema="light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Claro</button>
+      <button type="button" data-tema="dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Oscuro</button>
+    </div>
+    <p class="aj-n" id="tema-n"></p>
+    <h3>Seguridad</h3>
+    <div class="aj-g">
+      <details class="aj" name="aj">
+        <summary><i class="aj-i" style="--c:#4F46E5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><span><b>PIN de entrada</b><small id="seg-estado"></small></span><svg class="aj-f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+        <div class="aj-b">
+          <p>Julián y Caro tienen cada uno su propio PIN: cambiar el tuyo no cambia el del otro. La app lo pide al abrirla y cuando vuelves después de 2 minutos.</p>
+          <form class="f" id="f-pin" autocomplete="off" style="margin-top:0">
+        <div class="full quien" id="seg-quien" role="group" aria-label="¿Quién eres?" hidden></div>
+        <label id="pin-actual-l" hidden>Tu PIN actual<input id="pin-actual" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+        <label>Nuevo PIN (4 a 6 números)<input id="pin-nuevo" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
+        <label>Repite el PIN<input id="pin-rep" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
+        <div class="full row"><button class="btn-main" type="submit" id="pin-submit"></button><span class="msg" id="pin-msg" role="status"></span></div>
+      </form>
+          <div class="aj-q"><button type="button" id="pin-quitar">Quitar el bloqueo para los dos</button></div>
+        </div>
+      </details>
+      <details class="aj" name="aj">
+        <summary><i class="aj-i" style="--c:#0D9488"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.5 1 4.5 1 6 0"/></svg></i><span><b>Face ID o huella</b><small>Entra sin escribir el PIN</small></span><svg class="aj-f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+        <div class="aj-b">
+          <div class="row" id="seg-extra" hidden>
+            <button type="button" id="bio-on">Activar Face ID / huella aquí</button>
+            <button type="button" id="bio-off" hidden>Quitar Face ID de este dispositivo</button>
+            <span class="msg" id="bio-msg" role="status"></span>
+          </div>
+          <p class="sin-pin">Primero activa un PIN de entrada. Después podrás usar Face ID o la huella en este aparato.</p>
+        </div>
+      </details>
+      <details class="aj" name="aj" id="clave-box" hidden>
+        <summary><i class="aj-i" style="--c:#0284C7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg></i><span><b>Links y clave de acceso</b><small>Uno para Julián y otro para Caro</small></span><svg class="aj-f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+        <div class="aj-b">
+          <h3 style="margin:0 0 6px;font-size:1rem">Un link para cada uno</h3>
+        <p class="muted" style="margin:0 0 10px;font-size:.88rem">Con su propio link, cada uno entra directo a su PIN, sin que la app pregunte quién es. Ábrelo en el celular de esa persona y agrégalo a la pantalla de inicio. No lo compartas con nadie más: da acceso a tus cuentas.</p>
+        <div class="row" id="links-quien" style="flex-wrap:wrap;gap:8px"></div>
+        <input id="clave-link" readonly hidden aria-label="Link copiado" style="width:100%;margin-top:8px;font-size:.82rem" onclick="this.select()">
+        <span class="msg" id="link-msg" role="status"></span>
+        <h3 style="margin:16px 0 6px;font-size:1rem">Clave de acceso</h3>
+        <p class="muted" style="margin:0 0 10px;font-size:.88rem">Los dos links llevan la misma clave (?k=…). Si la cambias, los links viejos dejan de funcionar en todos los aparatos y a cada uno le toca usar su link nuevo.</p>
+        <div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" id="clave-cambiar">Cambiar clave</button><span class="msg" id="clave-msg" role="status"></span></div>
+        </div>
+      </details>
+    </div>
+    <h3>Tus datos</h3>
+    <div class="aj-g">
+      <details class="aj" name="aj">
+        <summary><i class="aj-i" style="--c:#D97706"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><path d="M7.5 7.5h.01"/></svg></i><span><b>Categorías</b><small>Agrega o quita las tuyas</small></span><svg class="aj-f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+        <div class="aj-b">
+          <form class="f" id="f-cat" autocomplete="off" style="margin-top:0">
+        <label>Nueva categoría<input id="cat-nombre" maxlength="30" required placeholder="p. ej. Mascotas"></label>
+        <label>Para<select id="cat-tipo"><option value="gasto">Gastos</option><option value="ingreso">Ingresos</option></select></label>
+        <div class="full row"><button type="submit">Agregar categoría</button><span class="msg" id="cat-msg" role="status"></span></div>
+      </form>
+          <div class="cats" id="cat-mias" style="margin-top:12px"></div>
+        </div>
+      </details>
+      <details class="aj" name="aj">
+        <summary><i class="aj-i" style="--c:#C026D3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 15h9"/></svg></i><span><b>Datos de ejemplo</b><small>Para probar la app</small></span><svg class="aj-f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+        <div class="aj-b">
+          <div class="row"><button type="button" id="ej-cargar">Cargar datos de ejemplo</button><button type="button" id="ej-borrar">Borrar datos de ejemplo</button><span class="msg muted" id="ej-msg" role="status"></span></div>
+        </div>
+      </details>
+    </div>
+  </aside>
+</div>
 <div class="modal" id="cf" hidden role="alertdialog" aria-modal="true" aria-labelledby="cf-t" aria-describedby="cf-p"><div class="mbox"><h3 id="cf-t"></h3><p id="cf-p"></p><div class="mrow"><button type="button" id="cf-no">Cancelar</button><button type="button" id="cf-si" class="danger">Eliminar</button></div></div></div>
 <div class="wrap">
   <header class="top">
@@ -709,7 +819,7 @@ main[data-view="dashboard"] .card .card-head h2::before{width:50px;height:50px;b
       <a href="#inicio" data-tab="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
       <a href="#dashboard" data-tab="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Dashboard</a>
     </nav>
-    <a href="#datos" class="lockbtn" id="btn-ajustes" aria-label="Ajustes" title="Ajustes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
+    <button type="button" class="lockbtn" id="btn-ajustes" aria-label="Ajustes" title="Ajustes" aria-haspopup="dialog" aria-controls="ajustes" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     <button type="button" class="lockbtn" id="btn-lock" hidden aria-label="Bloquear la app" title="Bloquear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
   </header>
 
@@ -875,56 +985,6 @@ main[data-view="dashboard"] .card .card-head h2::before{width:50px;height:50px;b
     <section class="card cierre" id="d-sug" aria-label="Sugerencias para mejorar" hidden></section>
   </main>
 
-  <main data-view="datos" hidden style="display:flex;flex-direction:column;gap:16px">
-    <h2 style="font-size:1.3rem">Ajustes</h2>
-    <section class="card" hidden>
-      <div class="card-head"><h2>Base de datos</h2><span class="status" id="db-status"><i></i>Conectando…</span></div>
-      <p class="muted" style="margin:0 0 14px;font-size:.9rem;font-weight:600;max-width:75ch">La app guarda todo en tres hojas con columnas fijas, igual que Google Sheets. Hoy viven en el almacenamiento de esta app; cuando la publiquemos con Apps Script, las mismas hojas y columnas quedarán en tu Google Sheets sin cambiar nada de la app.</p>
-      <div class="sheets-cards" id="t-sel"></div>
-    </section>
-    <section class="card" hidden>
-      <div class="card-head"><h2 id="t-title">Hoja movimientos</h2><span class="muted" style="font-size:.82rem;font-weight:600" id="t-count"></span></div>
-      <div class="tablewrap sheet" id="t-sheet"></div>
-    </section>
-    <section class="card">
-      <div class="card-head"><h2>Categorías y ejemplos</h2></div>
-      <form class="f" id="f-cat" autocomplete="off" style="margin-top:0">
-        <label>Nueva categoría<input id="cat-nombre" maxlength="30" required placeholder="p. ej. Mascotas"></label>
-        <label>Para<select id="cat-tipo"><option value="gasto">Gastos</option><option value="ingreso">Ingresos</option></select></label>
-        <div class="full row"><button type="submit">Agregar categoría</button><span class="msg" id="cat-msg" role="status"></span></div>
-      </form>
-      <div class="cats" id="cat-mias" style="margin-top:10px"></div>
-      <div class="row" style="margin-top:16px"><button type="button" id="ej-cargar">Cargar datos de ejemplo</button><button type="button" id="ej-borrar">Borrar datos de ejemplo</button><span class="msg muted" id="ej-msg" role="status"></span></div>
-    </section>
-    <section class="card" aria-labelledby="h-seg">
-      <div class="card-head"><h2 id="h-seg">Seguridad</h2><span class="muted" id="seg-estado" style="font-size:.85rem"></span></div>
-      <p class="muted" style="margin:0 0 12px;font-size:.88rem">Julián y Caro tienen cada uno su propio PIN: cambiar el tuyo no cambia el del otro. La app lo pide al abrirla y cuando vuelves después de 2 minutos. En este dispositivo también puedes entrar con Face ID o huella si el navegador lo permite.</p>
-      <form class="f" id="f-pin" autocomplete="off" style="margin-top:0">
-        <div class="full quien" id="seg-quien" role="group" aria-label="¿Quién eres?" hidden></div>
-        <label id="pin-actual-l" hidden>Tu PIN actual<input id="pin-actual" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
-        <label>Nuevo PIN (4 a 6 números)<input id="pin-nuevo" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
-        <label>Repite el PIN<input id="pin-rep" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
-        <div class="full row"><button class="btn-main" type="submit" id="pin-submit"></button><span class="msg" id="pin-msg" role="status"></span></div>
-      </form>
-      <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px" id="seg-extra" hidden>
-        <button type="button" id="bio-on">Activar Face ID / huella aquí</button>
-        <button type="button" id="bio-off" hidden>Quitar Face ID de este dispositivo</button>
-        <button type="button" id="pin-quitar">Quitar el bloqueo para los dos</button>
-        <span class="msg" id="bio-msg" role="status"></span>
-      </div>
-      <div id="clave-box" hidden style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(100,100,140,.18)">
-        <h3 style="margin:0 0 6px;font-size:1rem">Un link para cada uno</h3>
-        <p class="muted" style="margin:0 0 10px;font-size:.88rem">Con su propio link, cada uno entra directo a su PIN, sin que la app pregunte quién es. Ábrelo en el celular de esa persona y agrégalo a la pantalla de inicio. No lo compartas con nadie más: da acceso a tus cuentas.</p>
-        <div class="row" id="links-quien" style="flex-wrap:wrap;gap:8px"></div>
-        <input id="clave-link" readonly hidden aria-label="Link copiado" style="width:100%;margin-top:8px;font-size:.82rem" onclick="this.select()">
-        <span class="msg" id="link-msg" role="status"></span>
-        <h3 style="margin:16px 0 6px;font-size:1rem">Clave de acceso</h3>
-        <p class="muted" style="margin:0 0 10px;font-size:.88rem">Los dos links llevan la misma clave (?k=…). Si la cambias, los links viejos dejan de funcionar en todos los aparatos y a cada uno le toca usar su link nuevo.</p>
-        <div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" id="clave-cambiar">Cambiar clave</button><span class="msg" id="clave-msg" role="status"></span></div>
-      </div>
-    </section>
-  </main>
-
   <footer>Tus datos son privados: solo tú puedes verlos o cambiarlos.</footer>
 </div>
 
@@ -1004,7 +1064,7 @@ const shiftMes=(m,d)=>{let [y,mm]=m.split("-").map(Number);mm+=d;while(mm<1){mm+
 const mesNombre=m=>MESES_L[+m.slice(5)-1]+" "+m.slice(0,4);
 
 /* 4. ESTADO Y CÁLCULOS */
-const S={verC:new Set(),bols:[],dsel:"",dcat:"",icat:"",store:null,writable:true,cuentas:[],movs:[],cats:[],config:null,trm:[],trmDays:90,tab:"inicio",accion:"",cat:"",mes:hoy().slice(0,7),dmes:hoy().slice(0,7),dcur:"COP",fcuenta:"",ftipo:"",mview:"cal",cdia:hoy(),mtodo:false,tabla:"movimientos",cmoneda:"COP",editId:null,banco:"",color:"#4F46E5",fx:null};
+const S={verC:new Set(),bols:[],dsel:"",dcat:"",icat:"",store:null,writable:true,cuentas:[],movs:[],cats:[],config:null,trm:[],trmDays:90,tab:"inicio",accion:"",cat:"",mes:hoy().slice(0,7),dmes:hoy().slice(0,7),dcur:"COP",fcuenta:"",ftipo:"",mview:"cal",cdia:hoy(),mtodo:false,cmoneda:"COP",editId:null,banco:"",color:"#4F46E5",fx:null};
 try{const d=parseInt(localStorage.getItem("trmDays"),10);if(!isNaN(d))S.trmDays=d;const c=localStorage.getItem("dcur");if(c==="USD"||c==="COP")S.dcur=c}catch(e){}
 function trmLast(){return S.trm.length?S.trm[S.trm.length-1]:null}
 function trmHoy(){const l=trmLast();if(l)return l[2];const c=S.config&&S.config.tasas&&S.config.tasas.COP;return c>0?c:null}
@@ -1102,14 +1162,13 @@ function patrimonio(cur){let t=0,pc=0,pu=0,tc=0;for(const c of S.cuentas)for(con
 function estado(msg,kind){const e=$("estado");if(!msg){e.hidden=true;return}e.hidden=false;e.textContent=msg;e.dataset.kind=kind||"warn"}
 
 /* 5. VISTAS */
-const TABS=["inicio","dashboard","datos"];
+const TABS=["inicio","dashboard"];
 function route(){const h=(location.hash||"").slice(1);S.tab=TABS.includes(h)?h:"inicio";
   document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==S.tab);
   document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.tab===S.tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  if(S.tab==="datos")$("btn-ajustes").setAttribute("aria-current","page");else $("btn-ajustes").removeAttribute("aria-current");
   render();if(S.tab==="inicio")drawTrm()}
 window.addEventListener("hashchange",()=>{route();window.scrollTo(0,0)});
-function render(){CACHE=new Map();pintarOjo();{const el=$("cat-mias");if(el){const m=S.cats.filter(c=>!DEF_CATS.some(([n,t])=>n.toLowerCase()===String(c.nombre).toLowerCase()&&t===c.tipo));el.innerHTML=m.length?'<span class="muted" style="font-size:.8rem;font-weight:700;width:100%">Tus conceptos (toca × para quitar):</span>'+m.map(c=>'<button type="button" data-delcat="'+esc(c.id)+'">'+esc(c.nombre)+' <span class="muted">· '+(c.tipo==="ingreso"?"ingreso":"gasto")+' ×</span></button>').join(""):""}}if(S.tab==="inicio")renderInicio();else if(S.tab==="dashboard")renderDashboard();else renderDatos()}
+function render(){CACHE=new Map();pintarOjo();{const el=$("cat-mias");if(el){const m=S.cats.filter(c=>!DEF_CATS.some(([n,t])=>n.toLowerCase()===String(c.nombre).toLowerCase()&&t===c.tipo));el.innerHTML=m.length?'<span class="muted" style="font-size:.8rem;font-weight:700;width:100%">Tus conceptos (toca × para quitar):</span>'+m.map(c=>'<button type="button" data-delcat="'+esc(c.id)+'">'+esc(c.nombre)+' <span class="muted">· '+(c.tipo==="ingreso"?"ingreso":"gasto")+' ×</span></button>').join(""):""}}if(S.tab==="inicio")renderInicio();else renderDashboard();renderEjemplos()}
 const ICON={ingreso:'<path d="M12 19V5M5 12l7-7 7 7"/>',gasto:'<path d="M12 5v14M5 12l7 7 7-7"/>',cambio:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',transferencia:'<path d="M4 12h16M14 6l6 6-6 6"/>',pago:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'};
 const svgI=t=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+(ICON[t]||"")+'</svg>';
 
@@ -1529,15 +1588,7 @@ function renderDetalle(cur,mes,t){const box=$("d-det");if(!S.dsel||S.dsel==="cc"
   else if(S.dsel==="tc"){tt="Tarjetas de crédito";const ts=[];for(const c of S.cuentas.filter(esTarjeta))for(const m of monedas(c))ts.push(tarjeta(c,m));
     h=ts.length?'<div class="tablewrap"><table><thead><tr><th>Tarjeta</th><th class="r">Deuda</th><th class="r">Este corte</th><th class="r">Por pagar</th><th>Pago</th></tr></thead><tbody>'+ts.map(x=>'<tr><td><span class="dot" style="background:'+esc(estilo(x.c).solid)+'"></span>'+esc(x.c.nombre)+'</td><td class="r num nw neg">'+esc(fmt(x.deuda,x.cur))+'</td><td class="r num nw">'+esc(fmt(x.consumos,x.cur))+'</td><td class="r num nw">'+esc(fmt(x.porPagar,x.cur))+'</td><td class="nw">'+(x.fechaPago?esc(fmtDay(x.fechaPago,{day:"numeric",month:"short"}))+(x.porPagar>0?" · "+esc(cuandoTxt(x.dias)):" ✓"):"—")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Agrega tus tarjetas en Inicio → Tarjetas de crédito.</div>'}
   $("d-det-t").textContent=tt;$("d-det-b").innerHTML=h}
-function filas(t){if(t==="cuentas")return S.cuentas;if(t==="movimientos")return S.movs.slice().sort((a,b)=>(a.fecha||"").localeCompare(b.fecha||""));return S.cats.slice().sort((a,b)=>(a.orden||0)-(b.orden||0))}
-const colLetter=i=>{let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
-function renderDatos(){
-  $("db-status").innerHTML='<i></i>'+esc(S.store?"Conectado a "+S.store.label:"Sin conexión");
-  $("t-sel").innerHTML=Object.keys(SCHEMA).map(k=>'<button type="button" class="sc" data-tabla="'+k+'" aria-pressed="'+(k===S.tabla)+'"><b>'+k+'</b><span class="muted" style="font-size:.8rem">'+esc(SCHEMA[k].desc)+'</span><span style="font-size:.8rem">'+filas(k).length+' filas · columnas A–'+colLetter(SCHEMA[k].cols.length-1)+'</span></button>').join("");
-  const cols=SCHEMA[S.tabla].cols,rows=filas(S.tabla);$("t-title").textContent="Hoja "+S.tabla;$("t-count").textContent=rows.length+" filas";
-  let h='<table><thead><tr><th class="rn"></th>'+cols.map((c,i)=>'<th class="col">'+colLetter(i)+'</th>').join("")+'</tr><tr><th class="rn">1</th>'+cols.map(c=>'<th>'+esc(c)+'</th>').join("")+'</tr></thead><tbody>';
-  h+=rows.length?rows.map((r,i)=>'<tr><td class="rn">'+(i+2)+'</td>'+cols.map(c=>{const v=r[c];return '<td'+(typeof v==="number"?' style="text-align:right"':'')+'>'+esc(v==null?"":typeof v==="boolean"?(v?"TRUE":"FALSE"):v)+'</td>'}).join("")+'</tr>').join(""):'<tr><td class="rn">2</td><td colspan="'+cols.length+'" class="muted">Sin filas todavía.</td></tr>';
-  $("t-sheet").innerHTML=h+'</tbody></table>';
+function renderEjemplos(){
   $("ej-borrar").disabled=!(S.cuentas.some(c=>c.ejemplo)||S.movs.some(m=>m.ejemplo));$("ej-cargar").disabled=!S.store;
 }
 
@@ -1624,7 +1675,6 @@ document.addEventListener("click",async e=>{
   const cb=t.closest("[data-cat]");if(cb){S.cat=cb.dataset.cat;syncForm();return}
   const rb=t.closest(".ranges button");if(rb){S.trmDays=+rb.dataset.days;try{localStorage.setItem("trmDays",String(S.trmDays))}catch(x){}renderTRM();drawTrm();return}
   const dc=t.closest("#d-cur button");if(dc){S.dcur=dc.dataset.v;try{localStorage.setItem("dcur",S.dcur)}catch(x){}render();return}
-  const ts=t.closest("[data-tabla]");if(ts){S.tabla=ts.dataset.tabla;render();return}
   const cm=t.closest("#c-moneda button");if(cm){setMoneda(cm.dataset.v);return}
   const cl=t.closest("#c-liq button");if(cl){S.liq=cl.dataset.v;document.querySelectorAll("#c-liq button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===S.liq)));return}
 });
@@ -1746,6 +1796,18 @@ $("ej-borrar").addEventListener("click",async()=>{if(!S.store)return;const b=$("
   catch(e){msg.textContent="No se pudo borrar todo. Intenta de nuevo."}});
 let rz;try{new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(drawTrm,60)}).observe($("trmBox"))}catch(e){}
 
+/* AJUSTES — menú lateral. Se cierra con la ×, tocando afuera o con Escape. */
+function verAjustes(on){const p=$("ajustes");if(p.classList.contains("on")===on)return;
+  if(on)p.querySelectorAll("details[open]").forEach(d=>d.open=false);
+  p.classList.toggle("on",on);p.inert=!on;document.querySelector(".wrap").inert=on;document.documentElement.classList.toggle("con-ajp",on);$("btn-ajustes").setAttribute("aria-expanded",on);
+  $(on?"aj-x":"btn-ajustes").focus({preventScroll:true})}
+$("btn-ajustes").addEventListener("click",()=>verAjustes(true));$("aj-x").addEventListener("click",()=>verAjustes(false));$("aj-fondo").addEventListener("click",()=>verAjustes(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("cf").hidden&&$("lock").hidden)verAjustes(false)});
+const TEMA_N={auto:"Cambia solo, según el modo de tu aparato.",light:"Siempre en claro en este aparato.",dark:"Siempre en oscuro en este aparato."};
+function pintarTema(){document.querySelectorAll("#tema button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tema===TEMA.v));$("tema-n").textContent=TEMA_N[TEMA.v]}
+TEMA.alCambiar=pintarTema;pintarTema();
+$("tema").addEventListener("click",e=>{const b=e.target.closest("[data-tema]");if(b)TEMA.poner(b.dataset.tema)});
+
 route();
 
 /* 8. ARRANQUE — usa Google Sheets si la app corre en Apps Script; si no, el almacenamiento de la app */
@@ -1819,7 +1881,7 @@ $("f-pin").addEventListener("submit",async e=>{e.preventDefault();if(pinOcupado)
         msg.className="msg ok";msg.textContent=habia?"Listo, "+nomDe(u)+": tu PIN cambió ✓":"PIN activado ✓ Vale para los dos hasta que cada uno ponga el suyo."}}}
   catch(err){mal("No se pudo guardar el PIN. Sigue el anterior; inténtalo otra vez.")}
   pinOcupado=false;b.disabled=false;b.removeAttribute("aria-busy");renderSeg()});
-$("pin-quitar").addEventListener("click",async()=>{const a=$("pin-actual").value,msg=$("bio-msg"),u=L.me||L.quienSeg;msg.className="msg err";
+$("pin-quitar").addEventListener("click",async()=>{const a=$("pin-actual").value,msg=$("pin-msg"),u=L.me||L.quienSeg;msg.className="msg err";
   if(!u){msg.textContent="Elige primero quién eres.";return}
   const p=pinDe(L.sec,u);if(!a||await hashPin(a,p.salt)!==p.hash){msg.textContent="Escribe tu PIN actual arriba para quitar el bloqueo.";$("pin-actual").focus();return}
   try{await S.store.sec.set(null);L.sec=null;L.me=null;L.quienSeg=u;bioBorrar();$("pin-actual").value="";msg.className="msg ok";msg.textContent="Bloqueo quitado.";renderSeg()}catch(err){msg.textContent="No se pudo quitar."}});
