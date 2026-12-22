@@ -289,6 +289,13 @@ footer{font-size:.78rem;color:var(--muted);text-align:center;font-weight:600}
 .lock .bio{background:#fff;color:#312E81;padding:12px 20px;border-radius:14px;font-weight:800;border:0;display:inline-flex;gap:8px;align-items:center}
 .lock .bio[hidden]{display:none}
 .lock-hide .wrap{visibility:hidden}
+.quien{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.quien[hidden]{display:none}
+.quien button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;font-weight:700;font-size:.9rem;border:0;cursor:pointer}
+.lock .quien button{background:rgba(255,255,255,.12);color:#fff}.lock .quien button[aria-pressed="true"]{background:#fff;color:#312E81}
+#seg-quien{justify-content:flex-start}#seg-quien button{background:var(--surface-2);color:var(--ink)}#seg-quien button[aria-pressed="true"]{background:var(--brand);color:#fff}
+#pin-submit,#pin-quitar{display:inline-flex;align-items:center;gap:7px}#pin-submit{padding:10px 16px;font-size:.9rem}
+#pin-submit[aria-busy="true"] svg{animation:pin-gira .8s linear infinite}@keyframes pin-gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#pin-submit[aria-busy="true"] svg{animation:none}}
 .lockbtn{background:var(--surface);border:0;border-radius:12px;width:38px;height:38px;display:grid;place-items:center;color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
 .lockbtn[hidden]{display:none}
 header.top .tabs{margin-left:auto}a.lockbtn[aria-current="page"]{background:var(--ink);color:var(--surface)}
@@ -667,7 +674,8 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
   <div class="box">
     <div class="logo" aria-hidden="true"></div><div class="marca">Mo<span class="peso">$</span>art</div>
     <h2 id="lock-t">Cuentas Julián y Caro</h2>
-    <p id="lock-p">Cargando…</p>
+    <div class="quien" id="lock-quien" role="group" aria-label="¿Quién entra?" hidden></div>
+    <p id="lock-p" role="status">Cargando…</p>
     <div class="dots" id="lock-dots" aria-hidden="true"></div>
     <input id="lock-in" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="PIN" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none" tabindex="-1">
     <div class="pad" id="lock-pad" hidden></div>
@@ -871,17 +879,18 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
     </section>
     <section class="card" aria-labelledby="h-seg">
       <div class="card-head"><h2 id="h-seg">Seguridad</h2><span class="muted" id="seg-estado" style="font-size:.85rem"></span></div>
-      <p class="muted" style="margin:0 0 12px;font-size:.88rem">La app pide tu PIN al abrirla y cuando vuelves después de 2 minutos. En este dispositivo también puedes entrar con Face ID o huella si el navegador lo permite.</p>
+      <p class="muted" style="margin:0 0 12px;font-size:.88rem">Julián y Caro tienen cada uno su propio PIN: cambiar el tuyo no cambia el del otro. La app lo pide al abrirla y cuando vuelves después de 2 minutos. En este dispositivo también puedes entrar con Face ID o huella si el navegador lo permite.</p>
       <form class="f" id="f-pin" autocomplete="off" style="margin-top:0">
-        <label id="pin-actual-l" hidden>PIN actual<input id="pin-actual" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+        <div class="full quien" id="seg-quien" role="group" aria-label="¿Quién eres?" hidden></div>
+        <label id="pin-actual-l" hidden>Tu PIN actual<input id="pin-actual" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
         <label>Nuevo PIN (4 a 6 números)<input id="pin-nuevo" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
         <label>Repite el PIN<input id="pin-rep" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
-        <div class="full row"><button class="btn-main" type="submit" id="pin-submit">Activar PIN</button><span class="msg" id="pin-msg" role="status"></span></div>
+        <div class="full row"><button class="btn-main" type="submit" id="pin-submit"></button><span class="msg" id="pin-msg" role="status"></span></div>
       </form>
       <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px" id="seg-extra" hidden>
         <button type="button" id="bio-on">Activar Face ID / huella aquí</button>
         <button type="button" id="bio-off" hidden>Quitar Face ID de este dispositivo</button>
-        <button type="button" id="pin-quitar">Quitar el bloqueo</button>
+        <button type="button" id="pin-quitar">Quitar el bloqueo para los dos</button>
         <span class="msg" id="bio-msg" role="status"></span>
       </div>
       <div id="clave-box" hidden style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(100,100,140,.18)">
@@ -1720,47 +1729,75 @@ route();
 
 /* 8. ARRANQUE — usa Google Sheets si la app corre en Apps Script; si no, el almacenamiento de la app */
 /* 7. BLOQUEO — PIN (PBKDF2, se guarda solo el hash) + Face ID/huella con WebAuthn en este dispositivo */
-const L={sec:null,buf:"",fails:0,until:0,hiddenAt:0,locked:true};
+/* Cada persona tiene su PIN. Se guarda {hash,salt,len,usuarios:{julian:{hash,salt,len},caro:{…}}}; los tres primeros campos repiten el PIN
+   de Julián por si se abre una versión anterior. Si solo existe el PIN único de antes, vale para los dos hasta que cada uno ponga el suyo. */
+const GENTE=[["julian","Julián"],["caro","Caro"]],nomDe=u=>(GENTE.find(g=>g[0]===u)||["",""])[1];
+const pinDe=(sec,u)=>sec&&((sec.usuarios&&sec.usuarios[u])||{hash:sec.hash,salt:sec.salt,len:sec.len});
+const secCon=(sec,u,p)=>{const us={};GENTE.forEach(([k])=>us[k]=k===u||!sec?p:pinDe(sec,k));return Object.assign({},us.julian,{usuarios:us,actualizado:new Date().toISOString()})};
+const ICO_PERS='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>';
+const ICO_LLAVE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>';
+const ICO_GIRA='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6-8.5"/></svg>';
+const chipsQuien=u=>GENTE.map(([k,n])=>'<button type="button" data-quien="'+k+'" aria-pressed="'+(k===u)+'">'+ICO_PERS+n+'</button>').join("");
+const L={who:null,me:null,sec:null,buf:"",fails:0,until:0,hiddenAt:0,locked:true};
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function hashPin(pin,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
   return b64(await crypto.subtle.deriveBits({name:"PBKDF2",salt:unb64(salt),iterations:150000,hash:"SHA-256"},k,256))}
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const bioId=()=>lsGet("coe-bio");
 async function bioPosible(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
-function lockDots(){const n=(L.sec&&L.sec.len)||4;$("lock-dots").innerHTML=Array.from({length:n},(_,i)=>'<i class="'+(i<L.buf.length?"on":"")+'"></i>').join("")}
-function bloquear(){if(!L.sec)return;L.locked=true;L.buf="";$("lock").hidden=false;document.body.classList.add("lock-hide");$("lock-pad").hidden=false;
-  $("lock-p").textContent="Ingresa tu PIN";lockDots();$("lock-bio").hidden=!bioId();if(!bioId())$("lock-p").textContent="Ingresa tu PIN · Face ID se activa en Ajustes ⚙ → Seguridad"}
-function abrir(){L.locked=false;L.buf="";L.fails=0;$("lock").hidden=true;document.body.classList.remove("lock-hide")}
-async function probarPin(){const pin=L.buf;if(Date.now()<L.until)return;
-  if(await hashPin(pin,L.sec.salt)===L.sec.hash){abrir();return}
+function lockDots(){const n=(L.who&&(pinDe(L.sec,L.who)||{}).len)||4;$("lock-dots").innerHTML=Array.from({length:n},(_,i)=>'<i class="'+(i<L.buf.length?"on":"")+'"></i>').join("")}
+const bioMio=()=>!!bioId()&&(!lsGet("coe-bio-u")||lsGet("coe-bio-u")===L.who);
+function pintarLock(){$("lock-quien").innerHTML=chipsQuien(L.who);$("lock-quien").hidden=false;$("lock-pad").hidden=$("lock-dots").hidden=!L.who;$("lock-bio").hidden=!L.who||!bioMio();lockDots();
+  if(Date.now()<L.until)return;$("lock-p").textContent=!L.who?"¿Quién eres?":"Ingresa tu PIN, "+nomDe(L.who)+(bioId()?"":" · Face ID se activa en Ajustes ⚙ → Seguridad")}
+function bloquear(){if(!L.sec)return;L.locked=true;L.me=null;L.buf="";const g=lsGet("cjc-quien");if(!L.who&&nomDe(g))L.who=g;$("lock").hidden=false;document.body.classList.add("lock-hide");pintarLock()}
+function abrir(){L.locked=false;if(L.sec&&L.who){L.me=L.who;lsSet("cjc-quien",L.who);if(S.store)renderSeg()}L.buf="";L.fails=0;$("lock").hidden=true;document.body.classList.remove("lock-hide")}
+async function probarPin(){const pin=L.buf,u=L.who,p=pinDe(L.sec,u);if(!p||Date.now()<L.until)return;
+  const ok=await hashPin(pin,p.salt)===p.hash;if(u!==L.who||!L.locked)return;if(ok){abrir();return}
   L.fails++;L.buf="";lockDots();const lk=$("lock");lk.classList.remove("err");void lk.offsetWidth;lk.classList.add("err");
-  if(L.fails>=5){L.until=Date.now()+30000;L.fails=0;$("lock-p").textContent="Demasiados intentos. Espera 30 segundos.";setTimeout(()=>{if(L.locked)$("lock-p").textContent="Ingresa tu PIN"},30000)}
+  if(L.fails>=5){L.until=Date.now()+30000;L.fails=0;$("lock-p").textContent="Demasiados intentos. Espera 30 segundos.";setTimeout(()=>{if(L.locked)pintarLock()},30050)}
   else $("lock-p").textContent="PIN incorrecto. Te quedan "+(5-L.fails)+" intentos."}
-function teclaPin(d){if(!L.locked||Date.now()<L.until)return;const n=(L.sec&&L.sec.len)||4;if(d==="⌫"){L.buf=L.buf.slice(0,-1)}else if(/\d/.test(d)&&L.buf.length<n){L.buf+=d}lockDots();if(L.buf.length===n)setTimeout(probarPin,120)}
+function teclaPin(d){if(!L.locked||!L.who||Date.now()<L.until)return;const n=(pinDe(L.sec,L.who)||{}).len||4;if(d==="⌫"){L.buf=L.buf.slice(0,-1)}else if(/\d/.test(d)&&L.buf.length<n){L.buf+=d}lockDots();if(L.buf.length===n)setTimeout(probarPin,120)}
 async function bioEntrar(){const id=bioId();if(!id||!L.locked)return;
   try{const c=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:unb64(id)}],userVerification:"required",timeout:60000}});
-    if(c&&b64(c.rawId)===id)abrir()}catch(e){$("lock-p").textContent="No se pudo con Face ID. Ingresa tu PIN."}}
+    if(c&&b64(c.rawId)===id){lsSet("coe-bio-u",L.who);abrir()}}catch(e){$("lock-p").textContent="No se pudo con Face ID. Ingresa tu PIN."}}
 async function bioActivar(){const msg=$("bio-msg");msg.textContent="";
   try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"Mo$art"},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"cuentas-en-orden",displayName:"Mo$art"},
     pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000}});
-    lsSet("coe-bio",b64(c.rawId));msg.className="msg ok";msg.textContent="Face ID / huella activado en este dispositivo ✓";renderSeg()}
+    lsSet("coe-bio",b64(c.rawId));lsSet("coe-bio-u",L.me);msg.className="msg ok";msg.textContent="Face ID / huella activado en este dispositivo ✓";renderSeg()}
   catch(e){msg.className="msg err";const n=e&&e.name;msg.textContent=n==="NotAllowedError"?"El navegador canceló o bloqueó Face ID dentro de esta ventana ("+n+"). Usa el PIN.":n==="SecurityError"?"Esta ventana no tiene permiso para usar Face ID (SecurityError). Usa el PIN.":"Este navegador no permite Face ID aquí ("+(n||"error")+"). Usa el PIN."}}
-async function renderSeg(){const on=!!L.sec;$("seg-estado").textContent=on?"🔒 Bloqueo activo":"Sin bloqueo";$("pin-actual-l").hidden=!on;$("pin-submit").textContent=on?"Cambiar PIN":"Activar PIN";
+let pinOcupado=false;
+async function renderSeg(){const on=!!L.sec;$("seg-estado").textContent=on?"🔒 "+(L.me?"Entraste como "+nomDe(L.me):"Bloqueo activo"):"Sin bloqueo";$("pin-actual-l").hidden=!on;if(!pinOcupado)$("pin-submit").innerHTML=ICO_LLAVE+(on?"Cambiar mi PIN":"Activar PIN");$("seg-quien").hidden=!!L.me;$("seg-quien").innerHTML=chipsQuien(L.quienSeg);
   $("seg-extra").hidden=!on;$("btn-lock").hidden=!on;const bp=await bioPosible();$("bio-on").hidden=!on||!!bioId();$("bio-off").hidden=!bioId();
   if(on&&!bp&&!bioId())$("bio-msg").textContent="Puede que este navegador no permita Face ID aquí; pruébalo con el botón."}
 $("lock-pad").innerHTML=["1","2","3","4","5","6","7","8","9","","0","⌫"].map(d=>d?'<button type="button" data-k="'+d+'"'+(d==="⌫"?' class="sm" aria-label="Borrar"':'')+'>'+d+'</button>':'<span></span>').join("");
+$("lock-quien").addEventListener("click",e=>{const b=e.target.closest("[data-quien]");if(!b||b.dataset.quien===L.who)return;L.who=b.dataset.quien;L.buf="";pintarLock()});
+$("seg-quien").addEventListener("click",e=>{const b=e.target.closest("[data-quien]");if(b){L.quienSeg=b.dataset.quien;renderSeg()}});
 $("lock-pad").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)teclaPin(b.dataset.k)});
 document.addEventListener("keydown",e=>{if(!L.locked||$("lock").hidden)return;if(/^\d$/.test(e.key))teclaPin(e.key);else if(e.key==="Backspace")teclaPin("⌫")});
 $("lock-bio").addEventListener("click",bioEntrar);$("btn-lock").addEventListener("click",bloquear);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)L.hiddenAt=Date.now();else if(L.sec&&!L.locked&&L.hiddenAt&&Date.now()-L.hiddenAt>120000)bloquear()});
-$("f-pin").addEventListener("submit",async e=>{e.preventDefault();const msg=$("pin-msg"),a=$("pin-actual").value,n=$("pin-nuevo").value,r=$("pin-rep").value;msg.className="msg err";
-  if(!/^\d{4,6}$/.test(n)){msg.textContent="El PIN debe tener de 4 a 6 números.";return}if(n!==r){msg.textContent="Los dos PIN no coinciden.";return}
-  if(L.sec&&await hashPin(a,L.sec.salt)!==L.sec.hash){msg.textContent="El PIN actual no es correcto.";return}
-  const salt=b64(crypto.getRandomValues(new Uint8Array(16))),d={hash:await hashPin(n,salt),salt,len:n.length,actualizado:new Date().toISOString()};
-  try{await S.store.sec.set(d);L.sec=d;["pin-actual","pin-nuevo","pin-rep"].forEach(i=>$(i).value="");msg.className="msg ok";msg.textContent="PIN guardado ✓";renderSeg()}catch(err){msg.textContent="No se pudo guardar el PIN."}});
-$("pin-quitar").addEventListener("click",async()=>{const a=$("pin-actual").value,msg=$("bio-msg");msg.className="msg err";
-  if(!a||await hashPin(a,L.sec.salt)!==L.sec.hash){msg.textContent="Escribe tu PIN actual arriba para quitar el bloqueo.";$("pin-actual").focus();return}
-  try{await S.store.sec.set(null);L.sec=null;lsSet("coe-bio",null);$("pin-actual").value="";msg.className="msg ok";msg.textContent="Bloqueo quitado.";renderSeg()}catch(err){msg.textContent="No se pudo quitar."}});
+// Antes de guardar se vuelve a leer lo que hay en la base, para no pisar un PIN que la otra persona cambió desde su aparato.
+$("f-pin").addEventListener("submit",async e=>{e.preventDefault();if(pinOcupado)return;const msg=$("pin-msg"),a=$("pin-actual").value,n=$("pin-nuevo").value,r=$("pin-rep").value,u=L.me||L.quienSeg;
+  const mal=(t,id)=>{msg.className="msg err";msg.textContent=t;if(id)$(id).focus()};
+  if(!S.store)return mal("Espera a que carguen tus datos.");
+  if(!u)return mal("Elige primero quién eres.");
+  if(L.sec&&!a)return mal("Escribe tu PIN actual.","pin-actual");
+  if(!/^\d{4,6}$/.test(n))return mal("El PIN debe tener de 4 a 6 números.","pin-nuevo");if(n!==r)return mal("Los dos PIN no coinciden.","pin-rep");
+  if(L.sec&&n===a)return mal("El PIN nuevo es igual al actual.","pin-nuevo");
+  const b=$("pin-submit"),habia=!!L.sec;pinOcupado=true;b.disabled=true;b.setAttribute("aria-busy","true");b.innerHTML=ICO_GIRA+"Guardando…";msg.className="msg";msg.textContent="";
+  try{let sec=await S.store.sec.get();if(!(sec&&sec.hash))sec=null;
+    if(!!sec!==habia){L.sec=sec;mal(sec?"Ya hay un PIN activo. Escribe tu PIN actual para cambiarlo.":"El bloqueo se quitó desde otro aparato. Vuelve a tocar el botón para activarlo.")}
+    else{const p=pinDe(sec,u);
+      if(p&&await hashPin(a,p.salt)!==p.hash){L.sec=sec;mal("El PIN actual no es correcto.","pin-actual")}
+      else{const salt=b64(crypto.getRandomValues(new Uint8Array(16))),d=secCon(sec,u,{hash:await hashPin(n,salt),salt,len:n.length});
+        await S.store.sec.set(d);L.sec=d;L.me=L.who=u;lsSet("cjc-quien",u);["pin-actual","pin-nuevo","pin-rep"].forEach(i=>$(i).value="");
+        msg.className="msg ok";msg.textContent=habia?"Listo, "+nomDe(u)+": tu PIN cambió ✓":"PIN activado ✓ Vale para los dos hasta que cada uno ponga el suyo."}}}
+  catch(err){mal("No se pudo guardar el PIN. Sigue el anterior; inténtalo otra vez.")}
+  pinOcupado=false;b.disabled=false;b.removeAttribute("aria-busy");renderSeg()});
+$("pin-quitar").addEventListener("click",async()=>{const a=$("pin-actual").value,msg=$("bio-msg"),u=L.me||L.quienSeg;msg.className="msg err";
+  if(!u){msg.textContent="Elige primero quién eres.";return}
+  const p=pinDe(L.sec,u);if(!a||await hashPin(a,p.salt)!==p.hash){msg.textContent="Escribe tu PIN actual arriba para quitar el bloqueo.";$("pin-actual").focus();return}
+  try{await S.store.sec.set(null);L.sec=null;L.me=null;L.quienSeg=u;lsSet("coe-bio",null);lsSet("coe-bio-u",null);$("pin-actual").value="";msg.className="msg ok";msg.textContent="Bloqueo quitado.";renderSeg()}catch(err){msg.textContent="No se pudo quitar."}});
 // Cambiar la clave del link (solo en la versión de Google Sheets). Pide tocar dos veces para confirmar.
 let claveConf=0;
 $("clave-cambiar").addEventListener("click",async()=>{const b=$("clave-cambiar"),msg=$("clave-msg");msg.className="msg";
@@ -1776,7 +1813,7 @@ $("clave-copiar").addEventListener("click",()=>{const i=$("clave-link"),m=$("cla
   const ok=()=>{m.className="msg ok";m.textContent="Link copiado ✓"};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(i.value).then(ok,()=>{try{document.execCommand("copy");ok()}catch(e){}});
   else{try{document.execCommand("copy");ok()}catch(e){}}});
-$("bio-on").addEventListener("click",bioActivar);$("bio-off").addEventListener("click",()=>{lsSet("coe-bio",null);$("bio-msg").textContent="";renderSeg()});
+$("bio-on").addEventListener("click",bioActivar);$("bio-off").addEventListener("click",()=>{lsSet("coe-bio",null);lsSet("coe-bio-u",null);$("bio-msg").textContent="";renderSeg()});
 document.body.classList.add("lock-hide");
 
 (async()=>{
