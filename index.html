@@ -19,11 +19,25 @@
     font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1e1b4b; }
   #msg div { max-width: 340px; }
   #msg button { margin-top: 14px; padding: 12px 22px; font: inherit; font-weight: 700; border: 0; border-radius: 12px; background: #4F46E5; color: #fff; }
+  /* Face ID / huella: vive en esta página porque el iPhone no lo permite dentro del marco de Google */
+  #bio-b { display: none; position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(22px + env(safe-area-inset-bottom)); align-items: center; gap: 8px; white-space: nowrap;
+    padding: 13px 22px; border: 0; border-radius: 14px; background: #fff; color: #312E81; font: 700 16px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #bio-b:disabled { opacity: .6; }
+  #bio-h { display: none; position: fixed; z-index: 6; inset: 0; background: rgba(15,19,36,.55); align-items: center; justify-content: center; padding: 24px; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1e1b4b; }
+  #bio-h > div { background: #fff; border-radius: 20px; padding: 24px; max-width: 340px; text-align: center; }
+  #bio-h h2 { margin: 10px 0 6px; font-size: 20px; } #bio-h p { margin: 0 0 14px; } #bio-e { color: #B91C1C; font-size: 14px; } #bio-e:empty { display: none; }
+  #bio-h button { width: 100%; min-height: 46px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; background: #4F46E5; color: #fff; } #bio-h button + button { margin-top: 8px; background: #EEF0F6; color: #1e1b4b; }
+  #bio-h button:disabled { opacity: .6; }
 </style>
 </head>
 <body>
 <div id="msg"><div><img src="icon-192.png?v=2" alt="" width="84" height="84" style="display:block;margin:0 auto 10px"><b style="font-size:24px">Mo<span style="color:#C9A227">$</span>art</b><p id="msg-t"></p><button id="msg-b">Reintentar</button>
 <form id="kf" style="display:none;margin-top:12px"><input id="ki" placeholder="Pega aquí tu clave" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #c7c5f5;border-radius:12px"><button type="submit">Entrar</button></form></div></div>
+
+<button id="bio-b" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.5 1 4.5 1 6 0"/></svg>Entrar con Face ID / huella</button>
+<div id="bio-h" role="dialog" aria-modal="true" aria-labelledby="bio-t"><div><img src="icon-192.png?v=2" alt="" width="64" height="64"><h2 id="bio-t">Activar Face ID / huella</h2>
+<p>Tu teléfono te pedirá guardar una llave de acceso para esta app. Acéptala y desde ahora podrás entrar sin escribir el PIN en este aparato.</p><p id="bio-e" role="alert"></p>
+<button id="bio-si" type="button">Continuar</button><button id="bio-no" type="button">Cancelar</button></div></div>
 
 <!-- Muestra la app de Apps Script a pantalla completa (sin el aviso de Google) y la deja instalar como app.
      Cambia SOLO la línea APP: la URL de tu implementación (la que termina en /exec). La clave NUNCA va aquí: va en tu link (?k=…). -->
@@ -65,8 +79,40 @@
 
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 
+  /* Face ID / huella (WebAuthn). La app, dentro del marco, avisa cuándo está bloqueada; aquí se pide el rostro o la huella y se le responde.
+     Es una comodidad de este aparato: reemplaza escribir el PIN, no la clave del link. */
+  var KEYB = 'cjc-bio', app = null, appO = '', bioPara = null;
+  var bioB = document.getElementById('bio-b'), bioH = document.getElementById('bio-h'), bioE = document.getElementById('bio-e'), bioSi = document.getElementById('bio-si');
+  function b64(b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b))); }
+  function unb64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  function azar(n) { return crypto.getRandomValues(new Uint8Array(n)); }
+  function bioLeer() { try { var b = JSON.parse(localStorage.getItem(KEYB)); return b && b.id && persona(b.u) ? b : null; } catch (e) { return null; } }
+  function decir(o) { if (app) app.postMessage(o, appO); }
+  function bioEstado() {
+    var p = window.PublicKeyCredential ? PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; }) : Promise.resolve(false);
+    p.then(function (si) { var b = bioLeer(); decir({ cjc: 'bio', puede: !!si, u: si && b ? b.u : null }); });
+  }
+  bioB.addEventListener('click', function () {
+    var b = bioLeer(); if (!b) return;
+    bioB.disabled = true;
+    navigator.credentials.get({ publicKey: { challenge: azar(32), allowCredentials: [{ type: 'public-key', id: unb64(b.id), transports: ['internal'] }], userVerification: 'required', timeout: 60000 } })
+      .then(function (c) { decir(c && b64(c.rawId) === b.id ? { cjc: 'bio-ok', u: b.u } : { cjc: 'bio-no' }); }, function () { decir({ cjc: 'bio-no' }); })
+      .then(function () { bioB.disabled = false; });
+  });
+  bioSi.addEventListener('click', function () {
+    var quien = bioPara, nom = 'Mo$art · ' + (quien === 'caro' ? 'Caro' : 'Julián');
+    bioSi.disabled = true; bioE.textContent = '';
+    navigator.credentials.create({ publicKey: { challenge: azar(32), rp: { name: 'Mo$art' }, user: { id: azar(16), name: nom, displayName: nom },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000 } })
+      .then(function (c) { localStorage.setItem(KEYB, JSON.stringify({ id: b64(c.rawId), u: quien })); bioH.style.display = 'none'; bioEstado(); decir({ cjc: 'bio-lista' }); })
+      .catch(function (e) { bioE.textContent = e && e.name === 'NotAllowedError' ? 'Se canceló o el teléfono no lo permitió. Puedes intentarlo otra vez.' : 'No se pudo activar (' + ((e && e.name) || 'error') + ').'; })
+      .then(function () { bioSi.disabled = false; });
+  });
+  document.getElementById('bio-no').addEventListener('click', function () { bioH.style.display = 'none'; });
+
   var msg = document.getElementById('msg'), msgT = document.getElementById('msg-t'), fr = null;
-  function aviso(t) { msgT.innerHTML = t; msg.style.display = 'flex'; if (fr) { fr.remove(); fr = null; } }
+  function aviso(t) { msgT.innerHTML = t; msg.style.display = 'flex'; if (fr) { fr.remove(); fr = null; } bioB.style.display = bioH.style.display = 'none'; }
   function abrir() {
     msg.style.display = 'none';
     if (!k) { aviso('Pega tu clave para entrar. Solo se pide una vez en este aparato.'); document.getElementById('msg-b').style.display = 'none'; document.getElementById('kf').style.display = 'block'; return; }
@@ -80,10 +126,14 @@
   /* la app avisa cuando cambias la clave en Ajustes → Seguridad: se guarda la nueva en este aparato */
   window.addEventListener('message', function (e) {
     var d = e.data;
+    if (!d || !DE_GOOGLE.test(e.origin)) return;
+    if (d.cjc === 'quien?') { app = e.source; appO = e.origin; bioEstado(); }
+    if (d.cjc === 'bio-boton') { bioB.style.display = d.ver === true && bioLeer() ? 'inline-flex' : 'none'; return; }
+    if (d.cjc === 'bio-crear' && persona(d.u)) { bioPara = d.u; bioE.textContent = ''; bioH.style.display = 'flex'; return; }
+    if (d.cjc === 'bio-quitar') { try { localStorage.removeItem(KEYB); } catch (x) {} bioB.style.display = 'none'; bioEstado(); return; }
     /* la app pregunta de quién es este link */
-    if (d && d.cjc === 'quien?') { if (u && e.source && DE_GOOGLE.test(e.origin)) e.source.postMessage({ cjc: 'quien', u: u }, e.origin); return; }
-    if (!d || d.cjc !== 'clave' || typeof d.k !== 'string' || !/^[a-f0-9]{20,80}$/.test(d.k)) return;
-    if (!DE_GOOGLE.test(e.origin)) return;
+    if (d.cjc === 'quien?') { if (u && e.source) e.source.postMessage({ cjc: 'quien', u: u }, e.origin); return; }
+    if (d.cjc !== 'clave' || typeof d.k !== 'string' || !/^[a-f0-9]{20,80}$/.test(d.k)) return;
     k = d.k; try { localStorage.setItem(KEY, k); } catch (x) {}
     try { history.replaceState(null, '', location.pathname + params()); } catch (x) {}
   });
