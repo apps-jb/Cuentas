@@ -911,14 +911,14 @@ main[data-view="dashboard"] .card .card-head h2::before{width:50px;height:50px;b
         <span class="msg" id="bio-msg" role="status"></span>
       </div>
       <div id="clave-box" hidden style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(100,100,140,.18)">
-        <h3 style="margin:0 0 6px;font-size:1rem">Clave de acceso</h3>
-        <p class="muted" style="margin:0 0 10px;font-size:.88rem">Tu link lleva una clave al final (?k=…). Si la cambias, el link viejo deja de funcionar en todos los aparatos, también en el de Caro, y les toca usar el link nuevo.</p>
+        <h3 style="margin:0 0 6px;font-size:1rem">Un link para cada uno</h3>
+        <p class="muted" style="margin:0 0 10px;font-size:.88rem">Con su propio link, cada uno entra directo a su PIN, sin que la app pregunte quién es. Ábrelo en el celular de esa persona y agrégalo a la pantalla de inicio. No lo compartas con nadie más: da acceso a tus cuentas.</p>
+        <div class="row" id="links-quien" style="flex-wrap:wrap;gap:8px"></div>
+        <input id="clave-link" readonly hidden aria-label="Link copiado" style="width:100%;margin-top:8px;font-size:.82rem" onclick="this.select()">
+        <span class="msg" id="link-msg" role="status"></span>
+        <h3 style="margin:16px 0 6px;font-size:1rem">Clave de acceso</h3>
+        <p class="muted" style="margin:0 0 10px;font-size:.88rem">Los dos links llevan la misma clave (?k=…). Si la cambias, los links viejos dejan de funcionar en todos los aparatos y a cada uno le toca usar su link nuevo.</p>
         <div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" id="clave-cambiar">Cambiar clave</button><span class="msg" id="clave-msg" role="status"></span></div>
-        <div id="clave-nueva" hidden style="margin-top:10px">
-          <label style="display:block;font-size:.85rem" class="muted">Tu link nuevo (guárdalo y compártelo solo con Caro)
-            <input id="clave-link" readonly style="width:100%;margin-top:4px;font-size:.82rem" onclick="this.select()"></label>
-          <div class="row" style="margin-top:8px"><button type="button" id="clave-copiar">Copiar link</button></div>
-        </div>
       </div>
     </section>
   </main>
@@ -1757,7 +1757,7 @@ const ICO_PERS='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
 const ICO_LLAVE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>';
 const ICO_GIRA='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6-8.5"/></svg>';
 const chipsQuien=u=>GENTE.map(([k,n])=>'<button type="button" data-quien="'+k+'" aria-pressed="'+(k===u)+'">'+ICO_PERS+n+'</button>').join("");
-const L={who:null,me:null,sec:null,buf:"",fails:0,until:0,hiddenAt:0,locked:true};
+const L={fijo:null,who:null,me:null,sec:null,buf:"",fails:0,until:0,hiddenAt:0,locked:true};
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function hashPin(pin,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
   return b64(await crypto.subtle.deriveBits({name:"PBKDF2",salt:unb64(salt),iterations:150000,hash:"SHA-256"},k,256))}
@@ -1766,9 +1766,9 @@ const bioId=()=>lsGet("coe-bio");
 async function bioPosible(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
 function lockDots(){const n=(L.who&&(pinDe(L.sec,L.who)||{}).len)||4;$("lock-dots").innerHTML=Array.from({length:n},(_,i)=>'<i class="'+(i<L.buf.length?"on":"")+'"></i>').join("")}
 const bioMio=()=>!!bioId()&&(!lsGet("coe-bio-u")||lsGet("coe-bio-u")===L.who);
-function pintarLock(){$("lock-quien").innerHTML=chipsQuien(L.who);$("lock-quien").hidden=false;$("lock-pad").hidden=$("lock-dots").hidden=!L.who;$("lock-bio").hidden=!L.who||!bioMio();lockDots();
+function pintarLock(){$("lock-quien").innerHTML=chipsQuien(L.who);$("lock-quien").hidden=!!L.fijo;$("lock-pad").hidden=$("lock-dots").hidden=!L.who;$("lock-bio").hidden=!L.who||!bioMio();lockDots();
   if(Date.now()<L.until)return;$("lock-p").textContent=!L.who?"¿Quién eres?":"Ingresa tu PIN, "+nomDe(L.who)+(bioId()?"":" · Face ID se activa en Ajustes ⚙ → Seguridad")}
-function bloquear(){if(!L.sec)return;L.locked=true;L.me=null;L.buf="";const g=lsGet("cjc-quien");if(!L.who&&nomDe(g))L.who=g;$("lock").hidden=false;document.body.classList.add("lock-hide");pintarLock()}
+function bloquear(){if(!L.sec)return;L.locked=true;L.me=null;L.buf="";const g=lsGet("cjc-quien");if(L.fijo)L.who=L.fijo;else if(!L.who&&nomDe(g))L.who=g;$("lock").hidden=false;document.body.classList.add("lock-hide");pintarLock()}
 function abrir(){L.locked=false;if(L.sec&&L.who){L.me=L.who;lsSet("cjc-quien",L.who);if(S.store)renderSeg()}L.buf="";L.fails=0;$("lock").hidden=true;document.body.classList.remove("lock-hide")}
 async function probarPin(){const pin=L.buf,u=L.who,p=pinDe(L.sec,u);if(!p||Date.now()<L.until)return;
   const ok=await hashPin(pin,p.salt)===p.hash;if(u!==L.who||!L.locked)return;if(ok){abrir();return}
@@ -1785,7 +1785,7 @@ async function bioActivar(){const msg=$("bio-msg");msg.textContent="";
     lsSet("coe-bio",b64(c.rawId));lsSet("coe-bio-u",L.me);msg.className="msg ok";msg.textContent="Face ID / huella activado en este dispositivo ✓";renderSeg()}
   catch(e){msg.className="msg err";const n=e&&e.name;msg.textContent=n==="NotAllowedError"?"El navegador canceló o bloqueó Face ID dentro de esta ventana ("+n+"). Usa el PIN.":n==="SecurityError"?"Esta ventana no tiene permiso para usar Face ID (SecurityError). Usa el PIN.":"Este navegador no permite Face ID aquí ("+(n||"error")+"). Usa el PIN."}}
 let pinOcupado=false;
-async function renderSeg(){const on=!!L.sec;$("seg-estado").textContent=on?"🔒 "+(L.me?"Entraste como "+nomDe(L.me):"Bloqueo activo"):"Sin bloqueo";$("pin-actual-l").hidden=!on;if(!pinOcupado)$("pin-submit").innerHTML=ICO_LLAVE+(on?"Cambiar mi PIN":"Activar PIN");$("seg-quien").hidden=!!L.me;$("seg-quien").innerHTML=chipsQuien(L.quienSeg);
+async function renderSeg(){const on=!!L.sec;$("seg-estado").textContent=on?"🔒 "+(L.me?"Entraste como "+nomDe(L.me):"Bloqueo activo"):"Sin bloqueo";$("pin-actual-l").hidden=!on;if(!pinOcupado)$("pin-submit").innerHTML=ICO_LLAVE+(on?"Cambiar mi PIN":"Activar PIN");$("seg-quien").hidden=!!(L.me||L.fijo);$("seg-quien").innerHTML=chipsQuien(L.quienSeg);
   $("seg-extra").hidden=!on;$("btn-lock").hidden=!on;const bp=await bioPosible();$("bio-on").hidden=!on||!!bioId();$("bio-off").hidden=!bioId();
   if(on&&!bp&&!bioId())$("bio-msg").textContent="Puede que este navegador no permita Face ID aquí; pruébalo con el botón."}
 $("lock-pad").innerHTML=["1","2","3","4","5","6","7","8","9","","0","⌫"].map(d=>d?'<button type="button" data-k="'+d+'"'+(d==="⌫"?' class="sm" aria-label="Borrar"':'')+'>'+d+'</button>':'<span></span>').join("");
@@ -1823,15 +1823,22 @@ $("clave-cambiar").addEventListener("click",async()=>{const b=$("clave-cambiar")
   if(!S.store||!S.store.clave)return;
   if(!claveConf){claveConf=1;b.textContent="¿Seguro? Toca otra vez para cambiarla";msg.textContent="";setTimeout(()=>{claveConf=0;b.textContent="Cambiar clave"},6000);return}
   claveConf=0;b.disabled=true;b.textContent="Cambiando…";
-  try{const r=await S.store.clave();const link=(r.url||"")+"?k="+r.k;$("clave-link").value=link;$("clave-nueva").hidden=false;
-    msg.className="msg ok";msg.textContent="Clave cambiada ✓ Este aparato ya usa la nueva.";
+  try{const r=await S.store.clave();$("clave-link").hidden=true;$("link-msg").textContent="";
+    msg.className="msg ok";msg.textContent="Clave cambiada ✓ Copia arriba los dos links nuevos: los de antes ya no sirven.";
     try{window.top.postMessage({cjc:"clave",k:r.k},"*")}catch(e){}}
   catch(e){msg.className="msg err";msg.textContent="No se pudo cambiar la clave."}
   b.disabled=false;b.textContent="Cambiar clave"});
-$("clave-copiar").addEventListener("click",()=>{const i=$("clave-link"),m=$("clave-msg");i.select();
-  const ok=()=>{m.className="msg ok";m.textContent="Link copiado ✓"};
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(i.value).then(ok,()=>{try{document.execCommand("copy");ok()}catch(e){}});
-  else{try{document.execCommand("copy");ok()}catch(e){}}});
+// Link propio de cada persona: la misma clave más &u=…; index.html (GitHub Pages) lo lee y le dice a la app quién es.
+const PAGINA="https://apps-jb.github.io/Cuentas/",ICO_COPIAR='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+$("links-quien").innerHTML=GENTE.map(([k,n])=>'<button type="button" data-link="'+k+'" style="display:inline-flex;align-items:center;gap:7px">'+ICO_COPIAR+'Link de '+n+'</button>').join("");
+$("links-quien").addEventListener("click",e=>{const b=e.target.closest("[data-link]");if(!b||!window.__K)return;const i=$("clave-link"),m=$("link-msg"),n=nomDe(b.dataset.link);
+  i.value=PAGINA+"?k="+encodeURIComponent(window.__K)+"&u="+b.dataset.link;i.hidden=false;i.select();
+  const ok=()=>{m.className="msg ok";m.textContent="Link de "+n+" copiado ✓"},no=()=>{let c=false;try{i.select();c=document.execCommand("copy")}catch(x){}if(c)ok();else{m.className="msg";m.textContent="Este es el link de "+n+": mantenlo presionado para copiarlo."}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(i.value).then(ok,no);else no()});
+// Si se abrió con el link de una persona, la página de afuera lo dice y no se pregunta quién es.
+window.addEventListener("message",e=>{const d=e.data;if(e.source!==window.top||!d||d.cjc!=="quien"||!nomDe(d.u))return;
+  L.fijo=L.quienSeg=d.u;if(L.locked&&L.who!==d.u){L.who=d.u;L.buf=""}if(L.sec&&L.locked)pintarLock();renderSeg()});
+try{if(window.top!==window)window.top.postMessage({cjc:"quien?"},"*")}catch(e){}
 $("bio-on").addEventListener("click",bioActivar);$("bio-off").addEventListener("click",()=>{lsSet("coe-bio",null);lsSet("coe-bio-u",null);$("bio-msg").textContent="";renderSeg()});
 document.body.classList.add("lock-hide");
 
