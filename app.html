@@ -687,7 +687,7 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
 .sgd summary{cursor:pointer;padding:10px 4px;font-weight:700;font-size:.84rem;color:var(--brand)}
 .sgd .mv .t{white-space:normal;overflow-wrap:anywhere}
 .cierre .sg{scroll-margin:16px 0 90px}
-@media (max-width:620px){.sgd table{font-size:.8rem}.sgd th,.sgd td{padding-left:7px;padding-right:7px}}
+@media (max-width:620px){.sgd table{font-size:.8rem}main .sgd .tablewrap :is(th,td){padding-left:7px;padding-right:7px}}
 @media (prefers-reduced-motion:reduce){.sgd{animation:none}.sgb>svg{transition:none}}
 .empty .moz{width:92px;height:92px;margin:0 auto 10px}
 /* Dashboard: cada tarjeta lleva el Mozart de su tema (--st) */
@@ -1517,7 +1517,7 @@ function sgMovs(tt,ms,cur){const xs=ms.map(m=>({m,v:valor(m,cur)||0})).sort((a,b
 const sgPrev=xs=>'<div class="preview">'+xs.map(([k,v,c])=>'<span>'+esc(k)+' <b class="'+(c||"")+'">'+esc(v)+'</b></span>').join("")+'</div>';
 // filas: textos ya formateados; la primera columna a la izquierda
 const sgTabla=(cab,filas)=>'<div class="tablewrap"><table><thead><tr>'+cab.map((c,i)=>'<th'+(i?' class="r"':'')+'>'+esc(c)+'</th>').join("")+'</tr></thead><tbody>'+filas.map(f=>'<tr>'+f.map((x,i)=>'<td'+(i?' class="r num nw"':'')+'>'+esc(x)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
-const sgSaldos=ps=>sgTabla(["Cuenta","Saldo","Tasa E.A."],ps.map(x=>[x.n,fmt(x.sv,x.cur),x.ea>0?nfc(2).format(x.ea)+"%":"Sin rendir"]));
+const sgSaldos=ps=>sgTabla(["Cuenta","Saldo","Tasa E.A."],ps.map(x=>[x.n,fmt(x.sv,x.cur),x.ea>0?nfc(2).format(x.ea)+"%":"0%"]));
 function tablaTarjetas(){const ts=[];for(const c of S.cuentas.filter(esTarjeta))for(const m of monedas(c))ts.push(tarjeta(c,m));
   return ts.length?'<div class="tablewrap"><table><thead><tr><th>Tarjeta</th><th class="r">Deuda</th><th class="r">Este corte</th><th class="r">Por pagar</th><th>Pago</th></tr></thead><tbody>'+ts.map(x=>'<tr><td><span class="dot" style="background:'+esc(estilo(x.c).solid)+'"></span>'+esc(x.c.nombre)+'</td><td class="r num nw neg">'+esc(fmt(x.deuda,x.cur))+'</td><td class="r num nw">'+esc(fmt(x.consumos,x.cur))+'</td><td class="r num nw">'+esc(fmt(x.porPagar,x.cur))+'</td><td class="nw">'+(x.fechaPago?esc(fmtDay(x.fechaPago,{day:"numeric",month:"short"}))+(x.porPagar>0?" · "+esc(cuandoTxt(x.dias)):" ✓"):"—")+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Agrega tus tarjetas en Inicio → Tarjetas de crédito.</div>'}
 function renderAsesor(cur,mes,t){const box=$("d-ase");if(!box)return;const ps=bolsillosPlanos();
