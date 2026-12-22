@@ -673,6 +673,12 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
 .cierre .sg{grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center}
 .cierre .sg i.moz{width:52px;height:52px;border-radius:0;background-color:transparent}
 .empty .moz{width:92px;height:92px;margin:0 auto 10px}
+/* Dashboard: cada tarjeta lleva el Mozart de su tema (--st) */
+main[data-view="dashboard"] .card .card-head h2::before{width:50px;height:50px;border-radius:0;background:var(--st,var(--mz-idea)) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(20,25,50,.25))}
+#d-ing{--st:var(--mz-ingreso)}#d-cierre{--st:var(--mz-calendario)}#d-ase{--st:var(--mz-asesor)}#d-sug{--st:var(--mz-idea)}
+.c-bars{--st:var(--mz-barras)}.c-donut{--st:var(--mz-torta)}.c-cuentas{--st:var(--mz-billetera)}.c-gxc{--st:var(--mz-recibo)}.c-mensual{--st:var(--mz-libreta)}.c-cambios{--st:var(--mz-cambio)}
+.det[data-k="pat"]{--st:var(--mz-casa)}.det[data-k="out"]{--st:var(--mz-compras)}.det[data-k="net"]{--st:var(--mz-ahorro)}.det[data-k="tc"]{--st:var(--mz-tarjeta)}
+.kpi .moz{width:50px;height:50px;margin:-4px 0 2px -4px}
 .fxa-t{display:flex;align-items:center;gap:12px}.fxa-t .moz{width:60px;height:60px}
 .notice[data-kind="warn"]{display:flex;align-items:center;gap:12px}
 .notice[data-kind="warn"][hidden]{display:none}
@@ -841,11 +847,11 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
         <div class="seg" role="group" aria-label="Moneda del resumen" id="d-cur"><button type="button" data-v="COP" aria-pressed="true">COP</button><button type="button" data-v="USD" aria-pressed="false">USD</button></div></div>
     </div>
     <div class="kpis" role="group" aria-label="Indicadores, toca uno para ver el detalle">
-      <button type="button" class="kpi k1" data-kpi="pat"><span class="go">Ver ›</span><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></svg></span><span class="label" style="display:flex;align-items:center;gap:8px">Patrimonio total <span class="tbtn kv" role="button" tabindex="0" data-ver="__pat" id="k-pat-ver" aria-label="Ver patrimonio"></span></span><span class="v" id="k-pat">—</span><span class="s" id="k-pat-s"></span></button>
-      <button type="button" class="kpi k2" data-kpi="in"><span class="go">Ver ›</span><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span class="label">Ingresos del mes</span><span class="v" id="k-in">—</span><span class="s" id="k-in-s"></span></button>
-      <button type="button" class="kpi k3" data-kpi="out"><span class="go">Ver ›</span><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></span><span class="label">Gastos del mes</span><span class="v" id="k-out">—</span><span class="s" id="k-out-s"></span></button>
-      <button type="button" class="kpi k4" data-kpi="net"><span class="go">Ver ›</span><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7h-9a4 4 0 0 0 0 8h4a4 4 0 0 1 0 8H5M12 3v2M12 21v-2"/></svg></span><span class="label">Ahorro del mes</span><span class="v" id="k-net">—</span><span class="s" id="k-net-s"></span></button>
-      <button type="button" class="kpi k5" data-kpi="tc"><span class="go">Ver ›</span><span class="ki" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><span class="label">Deuda tarjetas</span><span class="v" id="k-tc">—</span><span class="s" id="k-tc-s"></span></button>
+      <button type="button" class="kpi k1" data-kpi="pat"><span class="go">Ver ›</span><i class="moz mz-casa" id="k-pat-mz" aria-hidden="true"></i><span class="label" style="display:flex;align-items:center;gap:8px">Patrimonio total <span class="tbtn kv" role="button" tabindex="0" data-ver="__pat" id="k-pat-ver" aria-label="Ver patrimonio"></span></span><span class="v" id="k-pat">—</span><span class="s" id="k-pat-s"></span></button>
+      <button type="button" class="kpi k2" data-kpi="in"><span class="go">Ver ›</span><i class="moz mz-ingreso" id="k-in-mz" aria-hidden="true"></i><span class="label">Ingresos del mes</span><span class="v" id="k-in">—</span><span class="s" id="k-in-s"></span></button>
+      <button type="button" class="kpi k3" data-kpi="out"><span class="go">Ver ›</span><i class="moz mz-compras" id="k-out-mz" aria-hidden="true"></i><span class="label">Gastos del mes</span><span class="v" id="k-out">—</span><span class="s" id="k-out-s"></span></button>
+      <button type="button" class="kpi k4" data-kpi="net"><span class="go">Ver ›</span><i class="moz mz-ahorro" id="k-net-mz" aria-hidden="true"></i><span class="label">Ahorro del mes</span><span class="v" id="k-net">—</span><span class="s" id="k-net-s"></span></button>
+      <button type="button" class="kpi k5" data-kpi="tc"><span class="go">Ver ›</span><i class="moz mz-tarjeta" id="k-tc-mz" aria-hidden="true"></i><span class="label">Deuda tarjetas</span><span class="v" id="k-tc">—</span><span class="s" id="k-tc-s"></span></button>
     </div>
     <section class="card" id="d-ing" aria-labelledby="h-ing"></section>
     <section class="card cierre" id="d-cierre" aria-labelledby="h-cierre"></section>
@@ -1354,6 +1360,7 @@ function renderDashboard(){
   $("k-in-s").textContent=cmp(t.i,p.i)+(rm>0?" · "+fmtShort(rm,cur)+" de rendim.":"");$("k-out-s").textContent=cmp(t.g,p.g)+" · "+t.n+" gastos";
   $("k-net-s").textContent=(t.i>0?"Ahorras el "+Math.round(net/t.i*100)+"%":"Sin ingresos")+(rm>0?" · incluye "+fmtShort(rm,cur)+" de rendimientos":"");
   $("k-tc").textContent=fmt(P.tc,cur);const tcs=S.cuentas.filter(esTarjeta),av=avisos();$("k-tc-s").textContent=tcs.length?(av.length?"⚠ "+av[0].c.nombre+" "+cuandoTxt(av[0].dias):tcs.length+(tcs.length===1?" tarjeta":" tarjetas")+" al día"):"Sin tarjetas";
+  $("k-net-mz").className="moz mz-"+(net<0?"preocupado":"ahorro");$("k-tc-mz").className="moz mz-"+(av.length?"alerta":"tarjeta");
   document.querySelectorAll("[data-kpi]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.kpi===S.dsel)));
   renderDetalle(cur,mes,t);renderIngresos(cur,mes);renderCierre(cur,mes,t);renderAsesor(cur,mes,t);
   const meses=[];for(let k=5;k>=0;k--)meses.push(shiftMes(mes,-k));const data=meses.map(m=>Object.assign({m},totMes(m,cur)));
@@ -1509,7 +1516,7 @@ function renderIngresos(cur,mes){const delMes=m=>m.fecha&&m.fecha.slice(0,7)===m
     else h+=lista(ins.filter(m=>!S.icat||(m.categoria||"Sin categoría")===S.icat))
   const tot=Object.values(ic).reduce((a,v)=>a+v,0)+rm;
   $("d-ing").innerHTML='<div class="card-head"><h2 id="h-ing">Ingresos de '+esc(mesNombre(mes))+'</h2><b class="num pos" style="font-size:1.1rem">'+esc(fmt(tot,cur))+'</b></div><div class="muted" style="font-size:.8rem;font-weight:600;margin:-4px 0 10px">Entradas '+esc(fmt(tot-rm,cur))+' + rendimientos '+esc(fmt(rm,cur))+'</div>'+h}
-function renderDetalle(cur,mes,t){const box=$("d-det");if(!S.dsel||S.dsel==="cc"){box.hidden=true;return}box.hidden=false;let tt="",h="";
+function renderDetalle(cur,mes,t){const box=$("d-det");if(!S.dsel||S.dsel==="cc"){box.hidden=true;return}box.hidden=false;box.dataset.k=S.dsel;let tt="",h="";
   const lista=ms=>ms.length?'<div class="mlist">'+ms.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(m=>{const c=cuenta(m.cuenta_id);return '<div class="mv '+esc(m.tipo)+'"><span class="ic">'+svgI(m.tipo)+'</span><div style="min-width:0"><div class="t">'+esc(m.categoria||ACC[m.tipo])+'</div><div class="s">'+esc(fmtDay(m.fecha,{day:"numeric",month:"short"}))+' · '+esc(c?c.nombre:"")+(m.descripcion?" · "+esc(m.descripcion):"")+'</div></div><div class="a '+(m.tipo==="gasto"?"neg":m.tipo==="ingreso"?"pos":"")+'">'+esc(fmt(valor(m,cur),cur))+'</div></div>'}).join("")+'</div>':'<div class="empty">Nada por aquí este mes.</div>';
   const delMes=m=>m.fecha&&m.fecha.slice(0,7)===mes;
   if(S.dsel==="in"){S.dsel="";box.hidden=true;$("d-ing").scrollIntoView({behavior:"smooth",block:"nearest"});return}
@@ -1830,7 +1837,8 @@ document.body.classList.add("lock-hide");
 
 /* 8. STICKERS DE MOZART — el mismo dibujo del logo con distintas expresiones. Se usan con mz("nombre") o la clase "moz mz-nombre".
    feliz: algo salió bien · preocupado: algo está mal · alerta: pago encima o gasto acelerado · idea: consejo
-   lupa: algo por revisar · ahorro: plata que puede rendir más · dormido: sin datos o plata quieta */
+   lupa: algo por revisar · ahorro: plata que puede rendir más · dormido: sin datos o plata quieta
+   Los demás (casa, ingreso, compras, tarjeta, calendario, barras, torta, billetera, recibo, libreta, cambio, asesor) llevan el tema de cada tarjeta del Dashboard. */
 (()=>{
   const P='fill="#F4F1EA" stroke="#CFC6B4" stroke-width="4" stroke-linejoin="round"',T="#2B211C",O="#C9A227",
   ln=(d,w,c)=>'<path d="'+d+'" fill="none" stroke="'+(c||T)+'" stroke-width="'+(w||8)+'" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -1843,7 +1851,12 @@ document.body.classList.add("lock-hide");
   CUERPO='<path d="M184,300C178,345 152,385 130,430C114,462 114,500 142,520Q237,550 332,520C360,500 360,462 344,430C322,385 296,345 290,300Z" '+P+'/><path d="M168,350Q214,444 308,348L321,374Q214,482 154,377Z" fill="#4A2F21"/>',
   NARIZ='<path d="M188,360Q214,343 241,360Q243,378 228,386Q214,390 200,386Q186,378 188,360Z" fill="#231C1E"/>',
   LENG='<path d="M198,396Q214,391 233,396Q236,412 226,424Q215,431 205,423Q196,411 198,396Z" fill="#D63E55"/>'+ln("M196,395Q214,389 235,394",5),
-  serio=ln("M196,397Q214,392 234,397",5);
+  serio=ln("M196,397Q214,392 234,397",5),
+  // caras y objetos de los stickers por tema; obj: silueta con borde blanco + detalles, sobre el pecho a la derecha
+  feliz=ln("M168,288Q184,268 201,288",9)+ln("M240,292Q256,272 274,292",9)+NARIZ+LENG,guino=ln("M168,288Q184,268 201,288",9)+oj(257,286,12,13)+NARIZ+serio,
+  atento=oj(186,284,12,13)+oj(257,288,12,13)+NARIZ+serio,abajo=oj(187,286,12,13,6,6)+oj(258,290,12,13,6,6)+ln("M168,262Q182,252 200,258",7)+ln("M244,256Q262,250 276,262",7)+NARIZ+serio,
+  obj=(sil,det,g)=>'<g transform="translate(362 412) rotate('+(g||0)+')"><g stroke="#fff" stroke-width="24" stroke-linejoin="round" fill="#fff">'+sil+'</g>'+sil+(det||"")+'</g>',
+  caja=(x,y,w,h,r,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
   // d: disco, i/r: giro de cada oreja, c: cara (ojos y boca), x: accesorio delante
   const E={
     feliz:{d:"#0F8A63",i:0,r:0,c:ln("M168,290Q184,266 201,290",9)+ln("M240,294Q256,270 274,294",9)+NARIZ+'<path d="M186,391Q214,402 246,388Q242,430 214,432Q190,428 186,391Z" fill="#5A1A26"/><path d="M200,415Q215,404 231,413Q226,430 214,431Q204,429 200,415Z" fill="#E9687C"/>',
@@ -1859,7 +1872,20 @@ document.body.classList.add("lock-hide");
     ahorro:{d:"#1E2A4A",i:0,r:0,c:ln("M168,288Q184,268 201,288",9)+oj(257,286,12,13)+NARIZ+LENG,
       x:'<g transform="translate(352 420)"><circle r="56" fill="'+O+'" stroke="#fff" stroke-width="12"/><circle r="42" fill="none" stroke="#F3DC8B" stroke-width="5"/>'+ln("M17,-17C10,-27 -17,-27 -17,-11C-17,4 18,-3 18,13C18,28 -11,28 -19,17M0,-34V34",9,"#fff")+'</g>'},
     dormido:{d:"#64709A",i:48,r:52,c:ln("M168,284Q184,300 201,284",8)+ln("M240,288Q256,304 274,288",8)+NARIZ+serio,
-      x:'<g stroke="#fff" stroke-width="30" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M336,206h34l-34,40h34M388,118h46l-46,54h46"/></g>'+ln("M336,206h34l-34,40h34",12,"#4F46E5")+ln("M388,118h46l-46,54h46",14,"#4F46E5")}
+      x:'<g stroke="#fff" stroke-width="30" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M336,206h34l-34,40h34M388,118h46l-46,54h46"/></g>'+ln("M336,206h34l-34,40h34",12,"#4F46E5")+ln("M388,118h46l-46,54h46",14,"#4F46E5")},
+    casa:{d:"#6D5BD0",i:0,r:0,c:feliz,x:obj('<path d="M-66,-4L0,-64L66,-4L52,-4V58H-52V-4Z" fill="#F6C945"/>','<path d="M-66,-4L0,-64L66,-4Z" fill="#C2374A"/>'+caja(-15,14,30,44,4,"#4A2F21"))},
+    ingreso:{d:"#0F8A63",i:0,r:0,c:feliz,x:obj(caja(-68,-36,136,80,10,"#7BD3A4"),caja(-56,-24,112,56,6,"#2E9E6B")+'<circle cy="4" r="24" fill="#E9F9F0"/>'+ln("M0,18V-9M-11,2L0,-10L11,2",8,"#0F6B4C"),-8)},
+    compras:{d:"#C2374A",i:0,r:34,c:abajo,x:obj('<path d="M-48,-26H48L58,62H-58Z" fill="#F29F3D"/>',ln("M-24,-10V-34C-24,-66 24,-66 24,-34V-10",9,"#4A2F21")+ln("M0,6V46M-13,34L0,47L13,34",9,"#fff"))},
+    tarjeta:{d:"#D9730D",i:0,r:0,c:guino,x:obj(caja(-72,-46,144,92,14,"#3B4BC8"),caja(-72,-26,144,20,0,"#1E2A4A")+caja(-56,10,34,22,5,O)+ln("M8,24H52",8,"#C9D0FF"),-10)},
+    calendario:{d:"#4F46E5",i:0,r:0,c:atento,x:obj(caja(-56,-50,112,108,14,"#fff"),caja(-56,-50,112,108,14,"#EEF0FF")+'<path d="M-56,-18V-36A14,14 0 0 1 -42,-50H42A14,14 0 0 1 56,-36V-18Z" fill="#C2374A"/>'+ln("M-28,-60V-42M28,-60V-42",9)+ln("M-26,20L-6,40L30,2",12,"#0F8A63"))},
+    barras:{d:"#0E7490",i:0,r:0,c:atento,x:obj(caja(-62,-58,124,118,16,"#fff"),caja(-62,-58,124,118,16,"#F1F7FB")+caja(-44,0,24,44,5,"#0F8A63")+caja(-12,-22,24,66,5,"#C2374A")+caja(20,-42,24,86,5,"#4F46E5"))},
+    torta:{d:"#B83280",i:0,r:34,c:abajo,x:obj('<circle r="60" fill="#F6C945"/>','<path d="M0,0V-60A60,60 0 0 1 52,30Z" fill="#C2374A"/><path d="M0,0L52,30A60,60 0 0 1 -52,30Z" fill="#3B82F6"/><circle r="22" fill="#fff"/>')},
+    billetera:{d:"#2563EB",i:0,r:0,c:feliz,x:obj('<path d="M-46,-54L36,-66L46,-26H-46Z" fill="#7BD3A4"/>'+caja(-66,-36,132,94,16,"#7A4A2E"),ln("M-50,-20H50",5,"#B07B55")+caja(20,-4,50,32,12,"#4A2F21")+'<circle cx="40" cy="12" r="8" fill="'+O+'"/>')},
+    recibo:{d:"#BE4B1E",i:0,r:0,c:atento,x:obj('<path d="M-46,-62H46V58L31,44L15,58L0,44L-15,58L-31,44L-46,58Z" fill="#FFFDF6"/>',ln("M-28,-38H28M-28,-14H28",8,"#8A93A8")+ln("M-28,14H-4",9,T)+ln("M12,14H28",9,"#C2374A"),6)},
+    libreta:{d:"#7C3AED",i:0,r:0,c:guino,x:obj(caja(-52,-58,104,118,12,"#F6C945"),caja(-38,-40,76,86,6,"#fff")+ln("M-24,-20H24M-24,3H24M-24,26H4",7,"#7C3AED")+caja(-22,-68,44,20,8,"#1E2A4A"))},
+    cambio:{d:"#0D9488",i:0,r:0,c:guino,x:obj('<circle cx="-34" cy="-20" r="40" fill="#2E9E6B"/><circle cx="34" cy="24" r="40" fill="'+O+'"/>',ln("M-23,-32C-28,-40 -46,-40 -46,-29C-46,-18 -22,-24 -22,-12C-22,-1 -42,-1 -47,-9M-34,-46V6",7,"#fff")+ln("M20,14H48M40,5L49,14L40,23M48,35H20M28,26L19,35L28,44",7,"#fff"))},
+    asesor:{d:"#1E2A4A",i:0,r:0,c:oj(186,284,11,12)+oj(257,288,11,12)+'<g fill="#fff" fill-opacity=".25" stroke="'+O+'" stroke-width="8"><circle cx="185" cy="284" r="27"/><circle cx="258" cy="288" r="27"/></g>'+ln("M212,284Q222,278 231,286",8,O)+NARIZ+serio,
+      x:'<path d="M218,432L246,432L240,452L262,506L236,530L208,506L226,452Z" fill="#C2374A" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>'+obj('<path d="M-60,46L-20,8L6,28L54,-28" fill="none" stroke="#7BD3A4" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M22,-42L66,-46L60,-2Z" fill="#7BD3A4"/>')}
   };
   const svg=k=>{const e=E[k],gi='transform="rotate(-'+e.i+' 180 238)"',gd='transform="rotate('+e.r+' 280 246)"',
     sil='<g fill="#fff" stroke="#fff" stroke-width="26" stroke-linejoin="round"><circle cx="237" cy="345" r="172"/><path '+gi+' d="'+OI+'"/><path '+gd+' d="'+OD+'"/><path d="'+CARA+'"/></g>';
