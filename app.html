@@ -279,7 +279,6 @@ footer{font-size:.78rem;color:var(--muted);text-align:center;font-weight:600}
 .lock{position:fixed;inset:0;z-index:100;background:var(--g-hero);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
 .lock[hidden]{display:none!important}
 .lock .box{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-.lock .logo{width:64px;height:64px;font-size:1.6rem;border-radius:20px;background:rgba(255,255,255,.18);box-shadow:none}
 .lock h2{margin:0;font-size:1.3rem}.lock p{margin:0;opacity:.85;font-size:.9rem}
 .dots{display:flex;gap:12px;height:18px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.8)}.dots i.on{background:#fff}
 .lock.err .dots{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -408,7 +407,6 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
 .cierre .sug{display:flex;flex-direction:column;gap:8px}
 .cierre .sg{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow);font-size:.88rem;line-height:1.4}
 .cierre .sg i{font-style:normal;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:1.05rem}
-.cierre .sg.w i{background:var(--out-soft)}.cierre .sg.o i{background:var(--in-soft)}.cierre .sg.n i{background:var(--brand-soft)}
 @media (max-width:620px){.cierre .cz{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tbtn.sxc{width:28px;height:28px;border-radius:9px;background:var(--surface-2);color:var(--ink)}.tbtn.sxc:hover{background:var(--line)}.tbtn.sxc svg{width:16px;height:16px}
 
@@ -663,11 +661,24 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
 .ase-kpis b{display:block;font-family:var(--f-num);font-variant-numeric:tabular-nums;font-size:1.05rem;margin-top:2px}
 /* Marca Mo$art: logo de Mozart y signo $ dorado */
 .logo{border-radius:50%;background:#1E2A4A url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2227 95 420 420%22%3E%3Cdefs%3E%3CclipPath id=%22a%22%3E%3Ccircle cx=%22237%22 cy=%22305%22 r=%22210%22/%3E%3C/clipPath%3E%3C/defs%3E%3Ccircle cx=%22237%22 cy=%22305%22 r=%22210%22 fill=%22%231E2A4A%22/%3E%3Cg clip-path=%22url(%23a)%22%3E%3Cpath d=%22M184,300 C178,345 152,385 130,430 C114,462 114,500 142,520 Q237,550 332,520 C360,500 360,462 344,430 C322,385 296,345 290,300 Z%22 fill=%22%23F4F1EA%22 stroke=%22%23CFC6B4%22 stroke-width=%224%22/%3E%3Cpath d=%22M168,350 Q214,444 308,348 L321,374 Q214,482 154,377 Z%22 fill=%22%234A2F21%22/%3E%3Cpath d=%22M162,364 Q214,462 314,362%22 fill=%22none%22 stroke=%22%236B4A36%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M176,110C176,110 165,118 160,125C155,132 151,143 148,155C145,167 143,182 143,195C143,208 146,220 147,230C148,240 150,246 152,255C154,264 156,275 158,285C160,295 161,305 163,315C165,325 169,336 172,345C175,354 179,364 182,372C185,380 186,390 190,395C194,400 199,404 205,405C211,406 221,405 228,402C235,399 241,395 248,388C255,381 262,372 268,362C274,352 280,341 285,330C290,319 295,306 298,295C301,284 301,271 303,262C305,253 309,249 312,240C315,231 319,220 322,210C325,200 328,190 328,180C328,170 327,158 324,150C321,142 315,137 311,133C307,129 298,128 298,128C298,128 290,134 285,140C280,146 271,156 265,165C259,174 256,185 250,192C244,199 238,203 232,205C226,207 219,208 215,205C211,202 212,198 210,190C208,182 208,170 205,160C202,150 198,138 195,130C192,122 189,116 186,113C183,110 176,110 176,110Z%22 fill=%22%23F4F1EA%22 stroke=%22%23CFC6B4%22 stroke-width=%224%22/%3E%3Cpath d=%22M178,128C178,128 168,146 165,158C162,170 160,188 161,200C162,212 166,230 172,232C178,234 192,224 196,214C200,204 200,184 199,172C198,160 194,147 190,140C186,133 178,128 178,128Z%22 fill=%22%23E7A3A6%22/%3E%3Cpath d=%22M298,143C298,143 310,159 313,170C316,181 315,197 313,208C311,219 306,235 300,238C294,241 281,232 276,224C271,216 267,203 268,192C269,181 277,168 282,160C287,152 298,143 298,143Z%22 fill=%22%23E7A3A6%22/%3E%3Cellipse cx=%22186%22 cy=%22281%22 rx=%2211%22 ry=%227.5%22 fill=%22%232B211C%22 transform=%22rotate(10 186 281)%22/%3E%3Cellipse cx=%22257%22 cy=%22285%22 rx=%2211%22 ry=%227.5%22 fill=%22%232B211C%22 transform=%22rotate(-10 257 285)%22/%3E%3Ccircle cx=%22189%22 cy=%22278%22 r=%222.2%22 fill=%22%23F4F1EA%22/%3E%3Ccircle cx=%22260%22 cy=%22282%22 r=%222.2%22 fill=%22%23F4F1EA%22/%3E%3Cpath d=%22M200,392 Q214,387 232,392 Q233,403 222,411 L204,409 Z%22 fill=%22%23E9A0AE%22/%3E%3Cpath d=%22M201,405 C198,399 184,399 184,410 C184,417 195,422 203,425 C211,422 219,418 219,412 C219,402 205,400 201,405 Z%22 fill=%22%23D63E55%22/%3E%3Cpath d=%22M190,362 Q214,347 239,362 Q241,378 227,385 Q214,389 201,385 Q188,378 190,362 Z%22 fill=%22%23231C1E%22/%3E%3Cpath d=%22M196,395 Q214,389 234,395%22 fill=%22none%22 stroke=%22%23231C1E%22 stroke-width=%222.5%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;box-shadow:0 4px 10px -4px rgba(30,27,75,.6)}
-.lock .logo{width:104px;height:104px;border-radius:50%;background-color:#1E2A4A;box-shadow:0 0 0 2px #C9A227,0 14px 30px -12px rgba(0,0,0,.6)}
+.lock .logo{width:104px;height:104px;box-shadow:0 0 0 2px #C9A227,0 14px 30px -12px rgba(0,0,0,.6)}
 .peso{color:#C9A227}
 .brand h1{font-size:1.25rem;line-height:1.15}
 .lock .marca{font-size:2rem;font-weight:800;letter-spacing:-.02em;line-height:1}
 .lock h2{font-size:.95rem;font-weight:600;opacity:.85}
+@media (max-height:740px){.lock .logo{width:60px;height:60px}.lock .marca{font-size:1.6rem}.lock .box{gap:9px}}
+.lock.err .logo{background-image:var(--mz-preocupado);background-color:transparent;box-shadow:none}
+/* Stickers de Mozart (los dibujos se arman en el bloque 8 del script) */
+.moz{display:block;flex:none;width:52px;height:52px;background:center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(20,25,50,.25))}
+.cierre .sg{grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center}
+.cierre .sg i.moz{width:52px;height:52px;border-radius:0;background-color:transparent}
+.empty .moz{width:92px;height:92px;margin:0 auto 10px}
+.fxa-t{display:flex;align-items:center;gap:12px}.fxa-t .moz{width:60px;height:60px}
+.notice[data-kind="warn"]{display:flex;align-items:center;gap:12px}
+.notice[data-kind="warn"][hidden]{display:none}
+.notice[data-kind="warn"]::before{content:"";flex:none;width:46px;height:46px;background:var(--mz-preocupado) center/contain no-repeat}
+#m-done:not(:empty){display:flex;align-items:center;gap:10px}
+#m-done:not(:empty)::before{content:"";flex:none;width:46px;height:46px;background:var(--mz-feliz) center/contain no-repeat}
 </style>
 
 <div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lock-t">
@@ -962,6 +973,7 @@ const MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","
 const MESES_L=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mz=n=>'<i class="moz mz-'+n+'" aria-hidden="true"></i>';
 const hoy=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const uid=p=>p+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const nfc=d=>new Intl.NumberFormat("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -1201,7 +1213,7 @@ function renderCuentas(){
   renderBolsillos();
   const av=avisos();
   $("avisos").hidden=!av.length;
-  $("avisos").innerHTML=av.map(x=>'<div class="aviso'+(x.dias<=1?" hot":"")+'"><span class="bell" aria-hidden="true">🔔</span><div><b>'+esc(x.c.nombre)+': '+esc(cuandoTxt(x.dias))+'</b><span>Paga '+esc(fmt(x.porPagar,x.cur))+' antes del '+esc(fmtDay(x.fechaPago,{day:"numeric",month:"long"}))+'</span></div><button type="button" data-pagar="'+esc(x.c.id+"|"+x.cur+"|")+'" data-monto="'+x.porPagar+'">Pagar</button></div>').join("");
+  $("avisos").innerHTML=av.map(x=>'<div class="aviso'+(x.dias<=1?" hot":"")+'">'+mz(x.dias<0?"preocupado":"alerta")+'<div><b>'+esc(x.c.nombre)+': '+esc(cuandoTxt(x.dias))+'</b><span>Paga '+esc(fmt(x.porPagar,x.cur))+' antes del '+esc(fmtDay(x.fechaPago,{day:"numeric",month:"long"}))+'</span></div><button type="button" data-pagar="'+esc(x.c.id+"|"+x.cur+"|")+'" data-monto="'+x.porPagar+'">Pagar</button></div>').join("");
 }
 const ACC={ingreso:"Ingreso",gasto:"Gasto",cambio:"Cambio",transferencia:"Transferencia",pago:"Pago tarjeta"};
 const diaria=c=>{const ea=esTarjeta(c)?0:Number(c.tasa_ea)||0;return ea>0?Math.pow(1+ea/100,1/365)-1:0};
@@ -1311,7 +1323,7 @@ function renderMovs(){
   const net=T.i-T.g;
   $("r-tot").innerHTML='<span>Recibido</span><b class="i">+'+esc(fmt(T.i,"COP"))+'</b><span>Gastos</span><b class="g">−'+esc(fmt(T.g,"COP"))+'</b><span>Saldo</span><b>'+(net<0?"−":"")+esc(fmt(Math.abs(net),"COP"))+'</b>';
   $("cal").hidden=!cal;$("cal-dia").hidden=!cal||!S.cdia||S.cdia.slice(0,7)!==S.mes;$("movs").hidden=cal;
-  const vacio='<div class="empty">'+(S.cuentas.length?"No hay movimientos en "+esc(todo?"tu historial":mesNombre(S.mes))+(S.fcuenta||S.ftipo?" con estos filtros":"")+".":"Crea tus cuentas y registra tu primer movimiento.<br>Para verlo funcionando, carga los datos de ejemplo en <a href=\"#datos\">Ajustes ⚙</a>.")+'</div>';
+  const vacio='<div class="empty">'+mz("dormido")+(S.cuentas.length?"No hay movimientos en "+esc(todo?"tu historial":mesNombre(S.mes))+(S.fcuenta||S.ftipo?" con estos filtros":"")+".":"Crea tus cuentas y registra tu primer movimiento.<br>Para verlo funcionando, carga los datos de ejemplo en <a href=\"#datos\">Ajustes ⚙</a>.")+'</div>';
   if(!cal){const ms=(todo?base:delMes).filter(m=>!S.ftipo||m.tipo===S.ftipo).sort((a,b)=>(b.fecha+b.creado_en).localeCompare(a.fecha+a.creado_en));
     let h="",last="";if(todo)for(const m of ms){const k=m.fecha.slice(0,7);if(k!==last){h+='<div class="muted" style="font-size:.78rem;font-weight:700;padding:12px 4px 2px;text-transform:capitalize">'+esc(mesNombre(k))+'</div>';last=k}h+=movRow(m)}
     else h=ms.map(movRow).join("");
@@ -1359,7 +1371,7 @@ function renderDashboard(){
     s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" style="'+(sel?"fill:var(--ink);font-weight:700":"")+'">'+esc(MESES[+d.m.slice(5)-1]+(i===0||d.m.slice(5)==="01"?" "+d.m.slice(2,4):""))+'</text>'});
   $("d-bars").innerHTML=s+"</svg>";
   const ents=Object.entries(t.cat).sort((a,b)=>b[1]-a[1]);const top6=ents.slice(0,6);if(ents.length>6)top6.push(["Otras",ents.slice(6).reduce((x,y)=>x+y[1],0)]);
-  if(!top6.length)$("d-donut").innerHTML='<div class="empty">No hay gastos en '+esc(mesNombre(mes))+'.</div>';
+  if(!top6.length)$("d-donut").innerHTML='<div class="empty">'+mz("dormido")+'No hay gastos en '+esc(mesNombre(mes))+'.</div>';
   else{let a0=-Math.PI/2,arcs="";const R0=70,R1=46,C=80,gap=top6.length>1?0.03:0;
     top6.forEach(([k,v],i)=>{const sw=v/t.g*Math.PI*2,a1=a0+Math.max(0.001,sw-gap),lg=a1-a0>Math.PI?1:0,P2=(r,a)=>(C+r*Math.cos(a)).toFixed(2)+" "+(C+r*Math.sin(a)).toFixed(2);
       arcs+=top6.length===1?'<circle cx="'+C+'" cy="'+C+'" r="'+((R0+R1)/2)+'" fill="none" stroke="'+PAL[i]+'" stroke-width="'+(R0-R1)+'"/>':'<path d="M'+P2(R0,a0)+' A'+R0+' '+R0+' 0 '+lg+' 1 '+P2(R0,a1)+' L'+P2(R1,a1)+' A'+R1+' '+R1+' 0 '+lg+' 0 '+P2(R1,a0)+' Z" fill="'+PAL[i]+'"><title>'+esc(k)+'</title></path>';a0+=sw});
@@ -1406,7 +1418,7 @@ function renderFxAse(){const el=$("fx-ase"),a=analisisFx();if(!el)return;if(!a){
   else{why="El dólar está barato frente a lo reciente: más bajo que el <b>"+(100-pcT)+"%</b> de los últimos 6 meses ("+dv.toFixed(1)+"% vs su promedio de 3 meses). Cambiar hoy te da menos pesos de lo habitual.";
     steps=["<b>Cambia solo lo urgente</b> (pagos del mes"+(G>0?", unos "+F(G):"")+").","<b>Deja el resto en dólares</b>, mejor en un bolsillo con rendimiento, mientras el precio se recupera.","<b>Alerta:</b> cuando pase de $ "+esc(n2(a.objetivo))+" cambia por tramos (la tasa de referencia de tus últimos 3 meses)."]}
   const cs=S.movs.filter(m=>m.tipo==="cambio"&&m.moneda==="USD"&&m.tasa>0&&m.trm_dia>0).slice(-12),hd=cs.length?cs.reduce((x,m)=>x+(m.tasa/m.trm_dia-1),0)/cs.length*100:null;
-  el.hidden=false;el.innerHTML='<div class="fxa-h"><h2 id="h-fxa">¿Cambiar dólares a pesos?</h2><span class="vd '+VD[1]+'">'+VD[0]+'</span></div>'+
+  el.hidden=false;el.innerHTML='<div class="fxa-h"><div class="fxa-t">'+mz({good:"feliz",mid:"idea",wait:"preocupado"}[a.tipo])+'<h2 id="h-fxa">¿Cambiar dólares a pesos?</h2></div><span class="vd '+VD[1]+'">'+VD[0]+'</span></div>'+
    '<div class="fxa-top"><div><div class="fxa-rate">$ '+esc(n2(a.cur))+'<small>COP por US$ 1</small></div><div class="fxa-sub">'+(a.live?"Mercado ahora":"TRM vigente")+' · US$ 100 = '+F(a.cur*100)+(a.cur>=a.a90?" (+"+F((a.cur-a.a90)*100)+" vs promedio)":" ("+F((a.cur-a.a90)*100)+" vs promedio)")+'</div></div>'+
    '<div><div class="gauge" role="img" aria-label="Posición del dólar entre el mínimo y el máximo de 6 meses"><i class="av" style="left:'+pos(a.a90)+'%" title="Promedio 3 meses"></i><i class="mk" style="left:'+pos(a.cur)+'%"></i></div><div class="gauge-l"><span>Mín. 6 m · $ '+esc(nfc(0).format(a.mn))+'</span><span>Prom. 3 m · $ '+esc(nfc(0).format(a.a90))+'</span><span>Máx. 6 m · $ '+esc(nfc(0).format(a.mx))+'</span></div></div></div>'+
    '<p class="fxa-why">'+why+'</p><ol class="fxa-steps">'+steps.map(x=>"<li><span>"+x+"</span></li>").join("")+'</ol>'+
@@ -1416,33 +1428,33 @@ function bolsillosPlanos(){const out=[];for(const c of S.cuentas){if(esTarjeta(c
     for(const it of items){const sv=pocket1(c,cur,it.bid).saldo;if(!(sv>.005))continue;out.push({c,cur,bid:it.bid,n:it.n,sv,ea:eaDe(c,cur,it.bid),cop:conv(sv,cur,"COP")||0})}}}return out}
 function renderAsesor(cur,mes,t){const box=$("d-ase");if(!box)return;const ps=bolsillosPlanos();
   if(!ps.length){box.hidden=true;return}
-  const L=ps.reduce((a,x)=>a+x.cop,0),G=gastoMensualCop(),P=patrimonio("COP"),F=v=>esc(fmt(Math.round(v),"COP")),sg=[],add=(tp,ic,x)=>sg.push('<div class="sg '+tp+'"><i>'+ic+'</i><div>'+x+'</div></div>');
+  const L=ps.reduce((a,x)=>a+x.cop,0),G=gastoMensualCop(),P=patrimonio("COP"),F=v=>esc(fmt(Math.round(v),"COP")),sg=[],add=(tp,ic,x)=>sg.push('<div class="sg '+tp+'">'+mz(ic)+'<div>'+x+'</div></div>');
   const meses=G>0?L/G:null,mejor=ps.filter(x=>x.cur==="COP"&&x.ea>0).sort((a,b)=>b.ea-a.ea)[0],quieto=ps.filter(x=>x.ea<=0&&x.cop>=100000).sort((a,b)=>b.cop-a.cop);
   const quietoCop=quieto.filter(x=>x.cur==="COP"),sumQ=quietoCop.reduce((a,x)=>a+x.cop,0);
   // 1. colchón
-  if(G>0){if(meses<3)add("w","🛟","Tu colchón cubre <b>"+meses.toFixed(1)+" meses</b> de gastos (~"+F(G)+" al mes). La meta mínima son 3 meses: <b>"+F(3*G)+"</b>. Faltan "+F(3*G-L)+". Crea un bolsillo «Emergencias» en tu mejor tasa y págate primero ahí cada mes.");
-    else if(meses<6)add("n","🛟","Colchón de <b>"+meses.toFixed(1)+" meses</b>: ya pasaste el mínimo. Lo ideal son 6 ("+F(6*G)+") si tus ingresos varían. Mantén ese fondo en un bolsillo que rinda y que puedas sacar el mismo día.");
-    else add("o","🛟","Tu colchón cubre <b>"+meses.toFixed(1)+" meses</b>: el fondo de emergencia está completo. Lo que pase de "+F(6*G)+" puede trabajar en metas de más plazo.")}
+  if(G>0){if(meses<3)add("w","preocupado","Tu colchón cubre <b>"+meses.toFixed(1)+" meses</b> de gastos (~"+F(G)+" al mes). La meta mínima son 3 meses: <b>"+F(3*G)+"</b>. Faltan "+F(3*G-L)+". Crea un bolsillo «Emergencias» en tu mejor tasa y págate primero ahí cada mes.");
+    else if(meses<6)add("n","idea","Colchón de <b>"+meses.toFixed(1)+" meses</b>: ya pasaste el mínimo. Lo ideal son 6 ("+F(6*G)+") si tus ingresos varían. Mantén ese fondo en un bolsillo que rinda y que puedas sacar el mismo día.");
+    else add("o","feliz","Tu colchón cubre <b>"+meses.toFixed(1)+" meses</b>: el fondo de emergencia está completo. Lo que pase de "+F(6*G)+" puede trabajar en metas de más plazo.")}
   // 2. plata quieta
   if(sumQ>0){const dejar=Math.min(sumQ,G>0?G:0),mover=sumQ-dejar;
-    if(mejor&&mover>=100000)add("o","💤","Tienes <b>"+F(sumQ)+"</b> quietos ("+quietoCop.slice(0,3).map(x=>esc(x.n)).join(", ")+"). Deja unos "+F(dejar)+" para el mes y mueve <b>"+F(mover)+"</b> a «"+esc(mejor.n)+"» al "+esc(nfc(2).format(mejor.ea))+"% E.A.: ganarías cerca de <b>"+F(mover*mejor.ea/100/12)+" al mes</b> ("+F(mover*mejor.ea/100)+" al año).");
-    else if(!mejor)add("w","💤","Tienes <b>"+F(sumQ)+"</b> sin rendir y ningún bolsillo con tasa. Pon tu plata en una billetera, fiducuenta o cuenta de ahorro que pague rendimiento (suelen pagar varios puntos más que una cuenta tradicional) y crea el bolsillo aquí con su tasa.")}
+    if(mejor&&mover>=100000)add("o","dormido","Tienes <b>"+F(sumQ)+"</b> quietos ("+quietoCop.slice(0,3).map(x=>esc(x.n)).join(", ")+"). Deja unos "+F(dejar)+" para el mes y mueve <b>"+F(mover)+"</b> a «"+esc(mejor.n)+"» al "+esc(nfc(2).format(mejor.ea))+"% E.A.: ganarías cerca de <b>"+F(mover*mejor.ea/100/12)+" al mes</b> ("+F(mover*mejor.ea/100)+" al año).");
+    else if(!mejor)add("w","dormido","Tienes <b>"+F(sumQ)+"</b> sin rendir y ningún bolsillo con tasa. Pon tu plata en una billetera, fiducuenta o cuenta de ahorro que pague rendimiento (suelen pagar varios puntos más que una cuenta tradicional) y crea el bolsillo aquí con su tasa.")}
   const qU=quieto.filter(x=>x.cur==="USD"),sU=qU.reduce((a,x)=>a+x.sv,0);
-  if(sU>=50)add("n","💵","Tienes <b>US$ "+esc(nfc(0).format(sU))+"</b> sin rendimiento. Si no los vas a cambiar pronto, déjalos en un bolsillo en dólares con tasa propia; y mira la tarjeta «¿Cambiar dólares?» en Inicio para decidir el momento.");
+  if(sU>=50)add("n","dormido","Tienes <b>US$ "+esc(nfc(0).format(sU))+"</b> sin rendimiento. Si no los vas a cambiar pronto, déjalos en un bolsillo en dólares con tasa propia; y mira la tarjeta «¿Cambiar dólares?» en Inicio para decidir el momento.");
   // 3. brecha de tasas
   for(const cu of ["COP","USD"]){const xs=ps.filter(x=>x.cur===cu&&x.ea>0),mj=xs.slice().sort((a,b)=>b.ea-a.ea)[0],po=xs.filter(x=>mj&&mj.ea-x.ea>=1.5).sort((a,b)=>b.cop*(mj.ea-b.ea)-a.cop*(mj.ea-a.ea))[0];
-    if(po&&po.cop>=300000){add("n","🔁","«"+esc(po.n)+"» rinde "+esc(nfc(2).format(po.ea))+"% y «"+esc(mj.n)+"» "+esc(nfc(2).format(mj.ea))+"%. Si ese dinero no es para algo de corto plazo, moverlo te daría ≈ <b>"+F(po.cop*(mj.ea-po.ea)/100)+" más al año</b>.");break}}
+    if(po&&po.cop>=300000){add("n","idea","«"+esc(po.n)+"» rinde "+esc(nfc(2).format(po.ea))+"% y «"+esc(mj.n)+"» "+esc(nfc(2).format(mj.ea))+"%. Si ese dinero no es para algo de corto plazo, moverlo te daría ≈ <b>"+F(po.cop*(mj.ea-po.ea)/100)+" más al año</b>.");break}}
   // 4. deuda
-  if(P.tc>0)add("w","💳","Debes <b>"+F(P.tc)+"</b> en tarjetas. Pagar deuda de tarjeta (intereses que suelen superar el 25% E.A.) rinde más que cualquier bolsillo"+(L>=P.tc?": con lo que tienes podrías saldarla hoy.":"."));
+  if(P.tc>0)add("w","alerta","Debes <b>"+F(P.tc)+"</b> en tarjetas. Pagar deuda de tarjeta (intereses que suelen superar el 25% E.A.) rinde más que cualquier bolsillo"+(L>=P.tc?": con lo que tienes podrías saldarla hoy.":"."));
   // 5. excedente
-  if(G>0&&L>6*G*1.3)add("o","📈","Te sobran ≈ <b>"+F(L-6*G)+"</b> sobre tu colchón de 6 meses. Según el plazo: menos de 1 año, CDT o fiducuenta; de 1 a 3 años, fondos de inversión de renta fija; más de 3, ETFs diversificados comprando por cuotas mensuales. Compara tasas vigentes y no pongas todo en un solo lugar.");
+  if(G>0&&L>6*G*1.3)add("o","ahorro","Te sobran ≈ <b>"+F(L-6*G)+"</b> sobre tu colchón de 6 meses. Según el plazo: menos de 1 año, CDT o fiducuenta; de 1 a 3 años, fondos de inversión de renta fija; más de 3, ETFs diversificados comprando por cuotas mensuales. Compara tasas vigentes y no pongas todo en un solo lugar.");
   // 6. mezcla de monedas
   const tot=Math.abs(P.pc)+Math.abs(P.pu);
-  if(tot>0&&P.pu/tot<.08&&L>2e6)add("n","🌎","Casi todo está en pesos. Tener entre 10% y 30% en dólares te protege si el peso se devalúa, sobre todo si planeas viajes o compras en dólares.");
-  else if(tot>0&&P.pu/tot>.7)add("n","🌎","Más del "+Math.round(P.pu/tot*100)+"% está en dólares, pero tus gastos son en pesos: si el dólar baja, tu poder de compra baja. Revisa la tarjeta de cambio para ir convirtiendo por tramos.");
+  if(tot>0&&P.pu/tot<.08&&L>2e6)add("n","idea","Casi todo está en pesos. Tener entre 10% y 30% en dólares te protege si el peso se devalúa, sobre todo si planeas viajes o compras en dólares.");
+  else if(tot>0&&P.pu/tot>.7)add("n","idea","Más del "+Math.round(P.pu/tot*100)+"% está en dólares, pero tus gastos son en pesos: si el dólar baja, tu poder de compra baja. Revisa la tarjeta de cambio para ir convirtiendo por tramos.");
   // 7. sin bolsillos / inflación
-  if(!S.bols.length&&ps.length)add("n","🎯","Aún no tienes bolsillos. Crea uno por meta (Emergencias, Viaje, Impuestos…) con su propia tasa, en la cuenta ✎ → Bolsillos: verás cuánto rinde cada objetivo.");
-  if(mejor)add("n","📉","Tu mejor tasa en pesos es <b>"+esc(nfc(2).format(mejor.ea))+"% E.A.</b>: compárala con la inflación anual vigente: si rinde menos, tu plata pierde poder de compra aunque el saldo suba.");
+  if(!S.bols.length&&ps.length)add("n","idea","Aún no tienes bolsillos. Crea uno por meta (Emergencias, Viaje, Impuestos…) con su propia tasa, en la cuenta ✎ → Bolsillos: verás cuánto rinde cada objetivo.");
+  if(mejor)add("n","lupa","Tu mejor tasa en pesos es <b>"+esc(nfc(2).format(mejor.ea))+"% E.A.</b>: compárala con la inflación anual vigente: si rinde menos, tu plata pierde poder de compra aunque el saldo suba.");
   if(!sg.length){box.hidden=true;return}
   box.hidden=false;box.innerHTML='<div class="card-head ase-h"><h2>Asesor: qué hacer con tu plata</h2><span class="muted" style="font-size:.8rem;font-weight:600">Según tus saldos de hoy</span></div>'+
    '<div class="ase-kpis"><div><span>Disponible (sin tarjetas)</span><b>'+F(L)+'</b></div><div><span>Quieto sin rendir</span><b>'+F(quieto.reduce((a,x)=>a+x.cop,0))+'</b></div>'+(meses!=null?'<div><span>Colchón</span><b>'+meses.toFixed(1)+' meses</b></div>':'')+(mejor?'<div><span>Mejor tasa (COP)</span><b>'+esc(nfc(2).format(mejor.ea))+'% E.A.</b></div>':'')+'</div>'+
@@ -1454,7 +1466,7 @@ function renderCierre(cur,mes,t){const box=$("d-cierre");if(!box)return;
   const avgCat=k=>hist.length?hist.reduce((a,x)=>a+(x.cat[k]||0),0)/hist.length:0,avgG=hist.length?hist.reduce((a,x)=>a+x.g,0)/hist.length:0;
   const net=t.i-t.g,tasa=t.i>0?net/t.i:null,proyOk=enCurso&&dt>=7,proy=proyOk?t.g/dt*dm:t.g,F=v=>fmt(v,cur),pct=v=>Math.round(v*100)+"%";
   const head='<div class="card-head"><h2 id="h-cierre">'+(enCurso?"Cierre de "+esc(mesNombre(mes))+" (en curso)":"Cierre de "+esc(mesNombre(mes)))+'</h2><span class="muted" style="font-size:.8rem;font-weight:600">'+(enCurso?"Día "+dt+" de "+dm:"Mes cerrado")+'</span></div>';
-  if(futuro||(!t.i&&!t.g)){$("d-sug").hidden=true;box.innerHTML=head+'<div class="empty">'+(futuro?"Este mes todavía no empieza.":"No hay ingresos ni gastos en "+esc(mesNombre(mes))+".")+'</div>';return}
+  if(futuro||(!t.i&&!t.g)){$("d-sug").hidden=true;box.innerHTML=head+'<div class="empty">'+mz("dormido")+(futuro?"Este mes todavía no empieza.":"No hay ingresos ni gastos en "+esc(mesNombre(mes))+".")+'</div>';return}
   let h=head+'<div class="cz"><div><span>Recibido</span><b class="pos">'+esc(F(t.i))+'</b></div><div><span>Gastado</span><b class="neg">'+esc(F(t.g))+'</b></div><div><span>Ahorro</span><b class="'+(net>=0?"pos":"neg")+'">'+esc(F(net))+'</b></div><div><span>'+(proyOk?"Gasto proyectado al cierre":"Gasto promedio por día")+'</span><b>'+esc(proyOk?F(proy):F(t.g/dt))+'</b></div></div>';
   // en qué se va más
   const ents=Object.entries(t.cat).sort((a,b)=>b[1]-a[1]);
@@ -1465,23 +1477,23 @@ function renderCierre(cur,mes,t){const box=$("d-cierre");if(!box)return;
     const big=S.movs.filter(m=>m.tipo==="gasto"&&m.fecha&&m.fecha.slice(0,7)===mes).map(m=>({m,v:valor(m,cur)||0})).sort((a,b)=>b.v-a.v).slice(0,3);
     if(big.length)h+='<h3>Gastos más grandes</h3><div class="mlist">'+big.map(({m,v})=>{const c=cuenta(m.cuenta_id);return '<div class="mv gasto"><span class="ic">'+svgI("gasto")+'</span><div style="min-width:0"><div class="t">'+esc(m.categoria||"Gasto")+'</div><div class="s">'+esc(fmtDay(m.fecha,{day:"numeric",month:"short"}))+' · '+esc(c?c.nombre:"")+(m.descripcion?" · "+esc(m.descripcion):"")+'</div></div><div class="a neg">'+esc(F(v))+'</div></div>'}).join("")+'</div>'}
   // sugerencias
-  const sg=[],add=(tipo,ic,txt)=>sg.push('<div class="sg '+tipo+'"><i>'+ic+'</i><div>'+txt+'</div></div>');
-  if(t.i>0&&net<0)add("w","⚠️","Gastaste <b>"+esc(F(-net))+"</b> más de lo que recibiste. Revisa las 2 categorías más altas y define un tope para el próximo mes.");
-  else if(tasa!=null&&tasa<.2)add("n","🎯","Ahorraste el <b>"+pct(tasa)+"</b> de lo que entró. Una meta sana es el 20%: serían <b>"+esc(F(t.i*.2))+"</b>, o sea <b>"+esc(F(Math.max(0,t.i*.2-net)))+"</b> menos de gasto.");
-  else if(tasa!=null)add("o","👏","Muy bien: ahorraste el <b>"+pct(tasa)+"</b> de tus ingresos. Mueve ese ahorro a un bolsillo que rinda apenas te llegue la plata.");
-  if(!t.i&&t.g)add("n","ℹ️","Este mes no hay ingresos registrados. Si recibiste plata, regístrala para que el cierre sea real.");
-  if(ents.length){const [k,v]=ents[0];if(v/t.g>=.3)add("w","🔎","<b>"+esc(k)+"</b> se lleva el "+pct(v/t.g)+" de tus gastos. Si lo bajas un 10% ahorras <b>"+esc(F(v*.1))+"</b> al mes ("+esc(F(v*1.2))+" al año).")}
-  for(const [k,v] of ents.slice(0,6)){const av=avgCat(k);if(av>0&&v>av*1.25&&v-av>(cur==="COP"?50000:15))add("w","📈","<b>"+esc(k)+"</b> subió "+Math.round((v-av)/av*100)+"% frente a tu promedio de los meses anteriores ("+esc(F(av))+"). ¿Fue algo puntual o se está volviendo costumbre?")}
-  if(proyOk&&avgG>0&&proy>avgG*1.15)add("w","⏱️","A este ritmo terminarías el mes gastando <b>"+esc(F(proy))+"</b>, "+Math.round((proy-avgG)/avgG*100)+"% más que tu promedio. Te quedan "+(dm-dt)+" días para frenar.");
+  const sg=[],add=(tipo,ic,txt)=>sg.push('<div class="sg '+tipo+'">'+mz(ic)+'<div>'+txt+'</div></div>');
+  if(t.i>0&&net<0)add("w","preocupado","Gastaste <b>"+esc(F(-net))+"</b> más de lo que recibiste. Revisa las 2 categorías más altas y define un tope para el próximo mes.");
+  else if(tasa!=null&&tasa<.2)add("n","idea","Ahorraste el <b>"+pct(tasa)+"</b> de lo que entró. Una meta sana es el 20%: serían <b>"+esc(F(t.i*.2))+"</b>, o sea <b>"+esc(F(Math.max(0,t.i*.2-net)))+"</b> menos de gasto.");
+  else if(tasa!=null)add("o","feliz","Muy bien: ahorraste el <b>"+pct(tasa)+"</b> de tus ingresos. Mueve ese ahorro a un bolsillo que rinda apenas te llegue la plata.");
+  if(!t.i&&t.g)add("n","lupa","Este mes no hay ingresos registrados. Si recibiste plata, regístrala para que el cierre sea real.");
+  if(ents.length){const [k,v]=ents[0];if(v/t.g>=.3)add("w","lupa","<b>"+esc(k)+"</b> se lleva el "+pct(v/t.g)+" de tus gastos. Si lo bajas un 10% ahorras <b>"+esc(F(v*.1))+"</b> al mes ("+esc(F(v*1.2))+" al año).")}
+  for(const [k,v] of ents.slice(0,6)){const av=avgCat(k);if(av>0&&v>av*1.25&&v-av>(cur==="COP"?50000:15))add("w","preocupado","<b>"+esc(k)+"</b> subió "+Math.round((v-av)/av*100)+"% frente a tu promedio de los meses anteriores ("+esc(F(av))+"). ¿Fue algo puntual o se está volviendo costumbre?")}
+  if(proyOk&&avgG>0&&proy>avgG*1.15)add("w","alerta","A este ritmo terminarías el mes gastando <b>"+esc(F(proy))+"</b>, "+Math.round((proy-avgG)/avgG*100)+"% más que tu promedio. Te quedan "+(dm-dt)+" días para frenar.");
   const hormiga=S.movs.filter(m=>m.tipo==="gasto"&&m.fecha&&m.fecha.slice(0,7)===mes&&(valor(m,"COP")||0)<40000);
-  if(hormiga.length>=5){const sum=hormiga.reduce((a,m)=>a+(valor(m,cur)||0),0);add("n","🐜","Tuviste <b>"+hormiga.length+" gastos pequeños</b> (menos de $ 40.000) que suman <b>"+esc(F(sum))+"</b>. Son los que más se escapan sin notarlos.")}
+  if(hormiga.length>=5){const sum=hormiga.reduce((a,m)=>a+(valor(m,cur)||0),0);add("n","lupa","Tuviste <b>"+hormiga.length+" gastos pequeños</b> (menos de $ 40.000) que suman <b>"+esc(F(sum))+"</b>. Son los que más se escapan sin notarlos.")}
   const ocio=["Restaurantes","Entretenimiento","Suscripciones"].map(k=>[k,t.cat[k]||0]).filter(x=>x[1]>0);
-  if(ocio.length){const sum=ocio.reduce((a,x)=>a+x[1],0);if(sum/t.g>=.15)add("n","🍽️",ocio.map(x=>esc(x[0])).join(", ")+" suman <b>"+esc(F(sum))+"</b> ("+pct(sum/t.g)+"). Revisa suscripciones que no uses y pon un tope semanal para salir a comer.")}
-  const deuda=patrimonio(cur).tc;if(deuda>0)add("w","💳","Tienes <b>"+esc(F(deuda))+"</b> en tarjetas. Págalas completas antes de la fecha de pago para no pagar intereses (suelen pasar del 25% E.A.).");
+  if(ocio.length){const sum=ocio.reduce((a,x)=>a+x[1],0);if(sum/t.g>=.15)add("n","idea",ocio.map(x=>esc(x[0])).join(", ")+" suman <b>"+esc(F(sum))+"</b> ("+pct(sum/t.g)+"). Revisa suscripciones que no uses y pon un tope semanal para salir a comer.")}
+  const deuda=patrimonio(cur).tc;if(deuda>0)add("w","alerta","Tienes <b>"+esc(F(deuda))+"</b> en tarjetas. Págalas completas antes de la fecha de pago para no pagar intereses (suelen pasar del 25% E.A.).");
   {const tasas=S.cuentas.filter(c=>!esTarjeta(c)).map(c=>Number(c.tasa_ea)||0),mx=Math.max(0,...tasas);
    const quietas=S.cuentas.filter(c=>!esTarjeta(c)&&!(Number(c.tasa_ea)>0)).map(c=>({c,v:valorEn(c,"COP")||0})).filter(x=>x.v>=1e6).sort((a,b)=>b.v-a.v);
    if(mx>0&&quietas.length){const tot=quietas.reduce((a,x)=>a+x.v,0),gm=tot*(Math.pow(1+mx/100,1/12)-1);
-     add("o","💡","Tienes <b>"+esc(fmt(conv(tot,"COP",cur),cur))+"</b> sin rendimiento ("+quietas.slice(0,3).map(x=>esc(x.c.nombre)).join(", ")+"). Al "+esc(nfc(2).format(mx))+"% E.A., como tu mejor cuenta, ganarías cerca de <b>"+esc(fmt(conv(gm,"COP",cur),cur))+" al mes</b>. Deja ahí solo lo que necesites a la mano.")}}
+     add("o","ahorro","Tienes <b>"+esc(fmt(conv(tot,"COP",cur),cur))+"</b> sin rendimiento ("+quietas.slice(0,3).map(x=>esc(x.c.nombre)).join(", ")+"). Al "+esc(nfc(2).format(mx))+"% E.A., como tu mejor cuenta, ganarías cerca de <b>"+esc(fmt(conv(gm,"COP",cur),cur))+" al mes</b>. Deja ahí solo lo que necesites a la mano.")}}
   box.innerHTML=h;$("d-sug").hidden=!sg.length;$("d-sug").innerHTML=sg.length?'<div class="card-head"><h2>Sugerencias para mejorar</h2><span class="muted" style="font-size:.8rem;font-weight:600">'+esc(mesNombre(mes))+'</span></div><div class="sug">'+sg.slice(0,6).join("")+'</div>':""}
 function renderIngresos(cur,mes){const delMes=m=>m.fecha&&m.fecha.slice(0,7)===mes;let h;
   const lista=ms=>ms.length?'<div class="mlist">'+ms.sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(m=>movRow(m,true)).join("")+'</div>':'<div class="empty">Nada por aquí este mes.</div>';
@@ -1815,6 +1827,46 @@ $("clave-copiar").addEventListener("click",()=>{const i=$("clave-link"),m=$("cla
   else{try{document.execCommand("copy");ok()}catch(e){}}});
 $("bio-on").addEventListener("click",bioActivar);$("bio-off").addEventListener("click",()=>{lsSet("coe-bio",null);lsSet("coe-bio-u",null);$("bio-msg").textContent="";renderSeg()});
 document.body.classList.add("lock-hide");
+
+/* 8. STICKERS DE MOZART — el mismo dibujo del logo con distintas expresiones. Se usan con mz("nombre") o la clase "moz mz-nombre".
+   feliz: algo salió bien · preocupado: algo está mal · alerta: pago encima o gasto acelerado · idea: consejo
+   lupa: algo por revisar · ahorro: plata que puede rendir más · dormido: sin datos o plata quieta */
+(()=>{
+  const P='fill="#F4F1EA" stroke="#CFC6B4" stroke-width="4" stroke-linejoin="round"',T="#2B211C",O="#C9A227",
+  ln=(d,w,c)=>'<path d="'+d+'" fill="none" stroke="'+(c||T)+'" stroke-width="'+(w||8)+'" stroke-linecap="round" stroke-linejoin="round"/>',
+  oj=(x,y,rx,ry,dx,dy)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+T+'"/><circle cx="'+(x+(dx??4))+'" cy="'+(y+(dy??-5))+'" r="4.5" fill="#fff"/>',
+  CARA="M147,230C148,240 150,246 152,255C154,264 156,275 158,285C160,295 161,305 163,315C165,325 169,336 172,345C175,354 179,364 182,372C185,380 186,390 190,395C194,400 199,404 205,405C211,406 221,405 228,402C235,399 241,395 248,388C255,381 262,372 268,362C274,352 280,341 285,330C290,319 295,306 298,295C301,284 301,271 303,262C305,253 309,249 312,240C306,212 268,204 226,205C186,203 151,208 147,230Z",
+  OI="M147,234C146,220 143,208 143,195C143,182 145,167 148,155C151,143 155,132 160,125C165,118 176,110 176,110C176,110 183,110 186,113C189,116 192,122 195,130C198,138 202,150 205,160C208,170 208,182 210,190C212,198 211,202 215,206L206,250L156,258Z",
+  OD="M312,242C315,231 319,220 322,210C325,200 328,190 328,180C328,170 327,158 324,150C321,142 315,137 311,133C307,129 298,128 298,128C298,128 290,134 285,140C280,146 271,156 265,165C259,174 256,185 250,192C244,199 238,203 230,207L246,250L300,264Z",
+  RI='<path d="M178,128C178,128 168,146 165,158C162,170 160,188 161,200C162,212 166,230 172,232C178,234 192,224 196,214C200,204 200,184 199,172C198,160 194,147 190,140C186,133 178,128 178,128Z" fill="#E7A3A6"/>',
+  RD='<path d="M298,143C298,143 310,159 313,170C316,181 315,197 313,208C311,219 306,235 300,238C294,241 281,232 276,224C271,216 267,203 268,192C269,181 277,168 282,160C287,152 298,143 298,143Z" fill="#E7A3A6"/>',
+  CUERPO='<path d="M184,300C178,345 152,385 130,430C114,462 114,500 142,520Q237,550 332,520C360,500 360,462 344,430C322,385 296,345 290,300Z" '+P+'/><path d="M168,350Q214,444 308,348L321,374Q214,482 154,377Z" fill="#4A2F21"/>',
+  NARIZ='<path d="M188,360Q214,343 241,360Q243,378 228,386Q214,390 200,386Q186,378 188,360Z" fill="#231C1E"/>',
+  LENG='<path d="M198,396Q214,391 233,396Q236,412 226,424Q215,431 205,423Q196,411 198,396Z" fill="#D63E55"/>'+ln("M196,395Q214,389 235,394",5),
+  serio=ln("M196,397Q214,392 234,397",5);
+  // d: disco, i/r: giro de cada oreja, c: cara (ojos y boca), x: accesorio delante
+  const E={
+    feliz:{d:"#0F8A63",i:0,r:0,c:ln("M168,290Q184,266 201,290",9)+ln("M240,294Q256,270 274,294",9)+NARIZ+'<path d="M186,391Q214,402 246,388Q242,430 214,432Q190,428 186,391Z" fill="#5A1A26"/><path d="M200,415Q215,404 231,413Q226,430 214,431Q204,429 200,415Z" fill="#E9687C"/>',
+      x:'<path d="M382,150l12,30 30,12 -30,12 -12,30 -12,-30 -30,-12 30,-12z M92,205l8,20 20,8 -20,8 -8,20 -8,-20 -20,-8 20,-8z" fill="'+O+'" stroke="#fff" stroke-width="7" paint-order="stroke" stroke-linejoin="round"/>'},
+    preocupado:{d:"#C2374A",i:62,r:62,c:oj(186,288,12,14,3,-6)+oj(257,292,12,14,3,-6)+ln("M166,268Q180,254 198,250",8)+ln("M246,254Q264,258 277,273",8)+NARIZ+ln("M196,403Q214,390 234,403",6),
+      x:'<path d="M342,236C342,236 316,274 316,292A26,26 0 0 0 368,292C368,274 342,236 342,236Z" fill="#6CB8F0" stroke="#fff" stroke-width="9" paint-order="stroke"/>'},
+    alerta:{d:"#D9730D",i:0,r:0,c:'<circle cx="184" cy="284" r="20" fill="#fff" stroke="'+T+'" stroke-width="4"/><circle cx="258" cy="288" r="20" fill="#fff" stroke="'+T+'" stroke-width="4"/><circle cx="184" cy="284" r="9" fill="'+T+'"/><circle cx="258" cy="288" r="9" fill="'+T+'"/>'+ln("M168,254Q182,244 198,250",7)+ln("M246,253Q262,247 276,259",7)+NARIZ+'<ellipse cx="215" cy="402" rx="10" ry="9" fill="#5A1A26"/>',
+      x:'<g transform="translate(384 210) rotate(14)" stroke="#fff" stroke-width="9" paint-order="stroke" stroke-linejoin="round"><circle cy="38" r="11" fill="#8A6D12"/><path d="M-42,30C-30,18 -32,2 -30,-14C-28,-38 -14,-48 0,-48C14,-48 28,-38 30,-14C32,2 30,18 42,30Z" fill="'+O+'"/></g>'},
+    idea:{d:"#4F46E5",i:0,r:34,c:oj(188,280,12,13,5,-7)+oj(259,284,12,13,5,-7)+ln("M170,262Q184,254 200,260",7)+ln("M244,250Q262,240 278,254",7)+NARIZ+ln("M198,397Q218,402 238,390",6),
+      x:'<g transform="translate(392 158)" stroke-linejoin="round"><path d="M-16,44V30C-38,16 -42,-2 -38,-14C-32,-34 -16,-42 0,-42C16,-42 32,-34 38,-14C42,-2 38,16 16,30V44Z" fill="#F6C945" stroke="#fff" stroke-width="16" paint-order="stroke"/><rect x="-16" y="36" width="32" height="24" rx="7" fill="#1E2A4A"/>'+ln("M-10,2L0,12L10,2M0,12V34",5,"#8A6D12")+'</g>'},
+    lupa:{d:"#0E7490",i:0,r:0,c:oj(186,284,12,13)+ln("M168,262Q182,252 200,258",7)+NARIZ+serio,
+      x:'<path d="M296,326L352,388" stroke="#fff" stroke-width="38" stroke-linecap="round"/><path d="M296,326L352,388" stroke="#4A2F21" stroke-width="22" stroke-linecap="round"/><circle cx="260" cy="288" r="44" fill="#DFF3FA" stroke="#fff" stroke-width="24"/><circle cx="260" cy="288" r="44" fill="#DFF3FA" stroke="'+O+'" stroke-width="11"/>'+oj(258,290,19,21,7,-8)},
+    ahorro:{d:"#1E2A4A",i:0,r:0,c:ln("M168,288Q184,268 201,288",9)+oj(257,286,12,13)+NARIZ+LENG,
+      x:'<g transform="translate(352 420)"><circle r="56" fill="'+O+'" stroke="#fff" stroke-width="12"/><circle r="42" fill="none" stroke="#F3DC8B" stroke-width="5"/>'+ln("M17,-17C10,-27 -17,-27 -17,-11C-17,4 18,-3 18,13C18,28 -11,28 -19,17M0,-34V34",9,"#fff")+'</g>'},
+    dormido:{d:"#64709A",i:48,r:52,c:ln("M168,284Q184,300 201,284",8)+ln("M240,288Q256,304 274,288",8)+NARIZ+serio,
+      x:'<g stroke="#fff" stroke-width="30" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M336,206h34l-34,40h34M388,118h46l-46,54h46"/></g>'+ln("M336,206h34l-34,40h34",12,"#4F46E5")+ln("M388,118h46l-46,54h46",14,"#4F46E5")}
+  };
+  const svg=k=>{const e=E[k],gi='transform="rotate(-'+e.i+' 180 238)"',gd='transform="rotate('+e.r+' 280 246)"',
+    sil='<g fill="#fff" stroke="#fff" stroke-width="26" stroke-linejoin="round"><circle cx="237" cy="345" r="172"/><path '+gi+' d="'+OI+'"/><path '+gd+' d="'+OD+'"/><path d="'+CARA+'"/></g>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="22 80 440 450"><defs><clipPath id="a"><path d="M0,0H480V345H409A172,172 0 0 1 65,345H0Z"/></clipPath></defs>'+sil+'<circle cx="237" cy="345" r="172" fill="'+e.d+'"/><g clip-path="url(#a)">'+CUERPO+
+      '<g '+gi+'><path d="'+OI+'" '+P+'/>'+RI+'</g><g '+gd+'><path d="'+OD+'" '+P+'/>'+RD+'</g><path d="'+CARA+'" '+P+'/>'+(e.i?"":ln("M160,220Q182,208 206,207",9,"#F4F1EA"))+(e.r?"":ln("M250,208Q278,212 302,228",9,"#F4F1EA"))+e.c+'</g>'+e.x+'</svg>'};
+  const st=document.createElement("style");st.textContent=Object.keys(E).map(k=>':root{--mz-'+k+':url("data:image/svg+xml,'+encodeURIComponent(svg(k))+'")}.mz-'+k+'{background-image:var(--mz-'+k+')}').join("");document.head.appendChild(st)})();
+$("lock").addEventListener("animationend",e=>{if(e.animationName==="shake")setTimeout(()=>$("lock").classList.remove("err"),1500)});
 
 (async()=>{
   let store=null;
