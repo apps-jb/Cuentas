@@ -337,6 +337,24 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
 @media (max-width:620px){.kpi{padding:12px 12px 26px!important}.kpi .ki{width:26px;height:26px}.kpi .v{font-size:.98rem}}
 .catnew{border:2px dashed var(--line)!important;background:transparent!important;color:var(--brand)!important}.catin{display:flex;gap:8px;align-items:center;margin-top:8px}.catin input{flex:1}.catin[hidden]{display:none}
 
+/* Estrategia con tarjetas */
+.est{--ac:#4F46E5;--ac2:#F59E0B}
+.est h3{font-size:.9rem;margin:16px 0 8px;display:flex;align-items:center;gap:7px}
+.est h3 svg{width:17px;height:17px;flex:none;color:var(--brand)}
+.est ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.est li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:3px 10px;align-items:start;padding:11px 12px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:.86rem;line-height:1.4}
+.est li>i{grid-row:1/span 4;width:34px;height:34px}
+.est li b{font-weight:800}
+.est li .m{font-family:var(--f-num);font-weight:700;text-align:right;white-space:nowrap}
+.est li small{grid-column:2/-1;color:var(--muted);font-weight:600;font-size:.8rem}
+.est li .usa{grid-column:2/-1;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.est .dot{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.est .dias{font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--brand-soft);color:var(--brand);white-space:nowrap}
+.est details{margin-top:8px}.est summary{cursor:pointer;color:var(--brand);font-weight:700;font-size:.82rem;margin-bottom:8px}
+.est .nota{margin:14px 0 0;font-size:.74rem;color:var(--muted);line-height:1.45}
+.est .vacio{margin:0;color:var(--muted);font-weight:600;font-size:.86rem}
+.est .notice{margin-top:10px;font-size:.82rem}
+
 /* Calendario de movimientos */
 .cal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:4px 0 12px}
 .cal-nav{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -982,6 +1000,7 @@ main[data-view="dashboard"] .card .card-head h2::before{width:50px;height:50px;b
     </div>
     <section class="card" id="d-ing" aria-labelledby="h-ing"></section>
     <section class="card cierre" id="d-cierre" aria-labelledby="h-cierre"></section>
+    <section class="card est" id="d-est" aria-labelledby="h-est" hidden></section>
     <section class="card det" id="d-det" hidden aria-live="polite"><div class="card-head"><h2 id="d-det-t">Detalle</h2><button type="button" class="ghost" id="d-det-x">Cerrar ✕</button></div><div id="d-det-b"></div></section>
     <div class="dash-grid">
       <section class="card c-bars"><div class="card-head"><h2>Ingresos y gastos, 6 meses</h2><div class="legend"><span><i style="background:var(--in)"></i>Ingresos</span><span><i style="background:var(--out)"></i>Gastos</span></div></div><div class="chart" id="d-bars"></div></section>
@@ -1438,7 +1457,7 @@ function renderDashboard(){
   $("k-tc").textContent=fmt(P.tc,cur);const tcs=S.cuentas.filter(esTarjeta),av=avisos();$("k-tc-s").textContent=tcs.length?(av.length?"⚠ "+av[0].c.nombre+" "+cuandoTxt(av[0].dias):tcs.length+(tcs.length===1?" tarjeta":" tarjetas")+" al día"):"Sin tarjetas";
   $("k-net-mz").className="moz mz-"+(net<0?"preocupado":"ahorro");$("k-tc-mz").className="moz mz-"+(av.length?"alerta":"tarjeta");
   document.querySelectorAll("[data-kpi]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.kpi===S.dsel)));
-  renderDetalle(cur,mes,t);renderIngresos(cur,mes);renderCierre(cur,mes,t);renderAsesor(cur,mes,t);
+  renderDetalle(cur,mes,t);renderIngresos(cur,mes);renderCierre(cur,mes,t);renderEstrategia();renderAsesor(cur,mes,t);
   const meses=[];for(let k=5;k>=0;k--)meses.push(shiftMes(mes,-k));const data=meses.map(m=>Object.assign({m},totMes(m,cur)));
   const mx=Math.max(1,...data.map(d=>Math.max(d.i,d.g))),step=niceStep(mx/4),top=Math.ceil(mx/step)*step;
   const W=600,H=260,L=64,R=8,T=34,B=28,pw=W-L-R,ph=H-T-B,gw=pw/6,bw=Math.min(26,gw*.3);
@@ -1475,6 +1494,65 @@ function renderDashboard(){
 /* Gráfico de columnas: items=[[nombre,valor,color,delta|null]]; tocar una columna filtra (attr). */
 function colChart(items,o){const mx=Math.max(...items.map(x=>x[1]),0)||1;
   return '<div class="colc'+(o.an?' an':'')+(o.sel&&items.some(x=>x[0]===o.sel)?' has-sel':'')+'" role="group" aria-label="Filtrar '+o.label+' por categoría">'+items.map(([k,v,c,d])=>'<button type="button" class="cc" '+o.attr+'="'+esc(k)+'" aria-pressed="'+(o.sel===k)+'" style="--c:'+c+'" title="'+esc(k)+': '+esc(fmt(v,o.cur))+'"><div class="ct"><b class="cv num">'+esc(fmtShort(v,o.cur))+'</b><span style="--h:'+Math.max(.04,v/mx).toFixed(3)+'"></span></div><div class="cn" lang="es">'+esc(k)+'</div><div class="cp num">'+(o.tot>0?Math.round(v/o.tot*100):0)+'%</div>'+(d!=null?'<div class="cd '+(d>0?"up":"dn")+'">'+(d>0?"▲ ":"▼ ")+Math.abs(Math.round(d*100))+'%</div>':'')+'</button>').join("")+'</div>'}
+
+/* ESTRATEGIA CON TARJETAS — con qué tarjeta y en qué fecha pagar a 1 cuota para tener más días de crédito.
+   Una compra hecha hasta el día de corte entra en ese extracto; desde el día siguiente pasa al otro. */
+// gastos en los que se enfoca la estrategia; un seguro cuenta aunque esté en otra categoría
+const EST_FOCO=["Mercado","Salud","Servicios","Seguros"];
+const estFoco=m=>/\b(seguros?|soat|poliza|póliza)\b/i.test((m.categoria||"")+" "+(m.descripcion||""))?"Seguros":EST_FOCO.find(f=>f.toLowerCase()===String(m.categoria||"").trim().toLowerCase());
+const sumaDias=(f,n)=>{const d=parseDay(f);d.setDate(d.getDate()+n);return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())};
+const diasEntre=(a,b)=>Math.round((parseDay(b)-parseDay(a))/864e5);
+function credito(c,f){const dc=Number(c.dia_corte),dp=Number(c.dia_pago),m=f.slice(0,7);let corte=diaEn(m,dc);if(f>corte)corte=diaEn(shiftMes(m,1),dc);
+  const pago=pagoDe(corte,dp,dc);return{c,corte,pago,dias:diasEntre(f,pago)}}
+const conFechas=c=>Number(c.dia_corte)>=1&&Number(c.dia_corte)<=31&&Number(c.dia_pago)>=1&&Number(c.dia_pago)<=31;
+// tarjetas para una compra en esa moneda, la de más días primero
+function mejores(tcs,f,cur){const x=tcs.filter(c=>monedas(c).includes(cur));return(x.length?x:tcs).map(c=>credito(c,f)).sort((a,b)=>b.dias-a.dias)}
+function recurrentes(){const t=hoy(),mes=t.slice(0,7),desde=shiftMes(mes,-3),g=new Map();
+  for(const m of S.movs){if(m.tipo!=="gasto"||!m.fecha||m.fecha>t||m.fecha.slice(0,7)<desde||!estFoco(m)||!(Number(m.monto)>0))continue;
+    const txt=String(m.descripcion||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[0-9]+/g," ").replace(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|pago|de|del|mes)\b/g," ").replace(/\s+/g," ").trim();
+    const cur=m.moneda||"COP",foco=estFoco(m),k=foco+"|"+(foco==="Mercado"||foco==="Salud"?"":txt)+"|"+cur; /* mercado y salud se suman completos: cambia la tienda, no el gasto */(g.get(k)||g.set(k,[]).get(k)).push(m)}
+  const out=[];
+  for(const ms of g.values()){ms.sort((a,b)=>a.fecha.localeCompare(b.fecha));const u=ms[ms.length-1],porMes={};for(const m of ms){const k=m.fecha.slice(0,7);porMes[k]=(porMes[k]||0)+Number(m.monto)}
+    const n=Object.keys(porMes).length,seguro=n>=2;
+    // lo que ya no aparece hace 2 meses se da por terminado
+    if(u.fecha.slice(0,7)<shiftMes(mes,-1))continue;
+    const med=a=>{a=a.slice().sort((x,y)=>x-y);const h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2};
+    const varias=ms.length/n>=2,dia=Math.round(med(ms.slice(-4).map(m=>+m.fecha.slice(8))));
+    let f=diaEn(mes,dia);if(porMes[mes]||f<t)f=diaEn(shiftMes(mes,1),dia);
+    const cat=estFoco(u);out.push({nombre:cat==="Mercado"||cat==="Salud"?cat:String(u.descripcion||"").trim()||cat,cat,cur:u.moneda||"COP",monto:med(Object.values(porMes)),fecha:varias?t:f,varias,seguro})}
+  return out.sort((a,b)=>(a.varias-b.varias)||a.fecha.localeCompare(b.fecha)||b.monto-a.monto)}
+const EST_I={cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4M3 11V9a2 2 0 0 1 2-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 0 1-2 2H3"/></svg>'};
+function renderEstrategia(){const box=$("d-est");if(!box)return;const todas=S.cuentas.filter(esTarjeta);
+  const abierto=[...box.querySelectorAll("details")].map(d=>d.open);
+  if(!todas.length&&!S.movs.length){box.hidden=true;return}box.hidden=false;
+  const tcs=todas.filter(conFechas),faltan=todas.filter(c=>!conFechas(c)),t=hoy();
+  const d1=f=>fmtDay(f,{day:"numeric",month:"short"}),nom=c=>'<b><span class="dot" style="margin-right:5px;background:'+esc(estilo(c).solid)+'"></span>'+esc(c.nombre)+'</b>',chip=n=>'<span class="dias">'+n+' días de crédito</span>';
+  let h='<div class="card-head"><h2 id="h-est">Estrategia con tus tarjetas</h2><span class="muted" style="font-size:.8rem;font-weight:600">A 1 cuota · desde hoy, '+esc(d1(t))+'</span></div>';
+  const aviso=faltan.length?'<div class="notice">Falta el día de corte o de pago en: <b>'+faltan.map(c=>esc(c.nombre)).join(", ")+'</b>. Agrégalos en Inicio → Tarjetas de crédito (✎) para incluirlas.</div>':'';
+  if(!tcs.length){box.innerHTML=h+(todas.length?aviso:'<p class="vacio">Agrega tus tarjetas en Inicio → Tarjetas de crédito, con su día de corte y de pago.</p>');return}
+  const vencidas=tcs.filter(c=>monedas(c).some(m=>{const x=tarjeta(c,m);return x.porPagar>0&&x.dias<0}));
+  if(vencidas.length)h+='<div class="notice">Primero ponte al día: <b>'+vencidas.map(c=>esc(c.nombre)).join(", ")+'</b> tiene un pago vencido y puede estar cobrando intereses.</div>';
+  // qué tarjeta usar según la fecha, próximos 45 días
+  const tramos=[];for(let i=0;i<=75;i++){const f=sumaDias(t,i),m=mejores(tcs,f,"COP")[0],u=tramos[tramos.length-1];
+    if(u&&u.m.c.id===m.c.id&&u.m.pago===m.pago){u.b=f;u.min=m.dias}else if(i<=45)tramos.push({a:f,b:f,m,max:m.dias,min:m.dias});else break} // el último tramo se muestra completo
+  const li=x=>'<li>'+mz("tarjeta")+'<span><b>'+(x.a===t?"Hoy"+(x.b>t?" y hasta el "+esc(d1(x.b)):""):x.a===x.b?"El "+esc(d1(x.a)):"Del "+esc(d1(x.a))+" al "+esc(d1(x.b)))+'</b></span><span></span><span class="usa">Usa '+nom(x.m.c)+'</span><small>Pagas el '+esc(d1(x.m.pago))+' · '+(x.max===x.min?x.max:"entre "+x.min+" y "+x.max)+' días de crédito</small></li>';
+  h+='<h3>'+EST_I.cal+'Qué tarjeta usar según la fecha</h3><ul>'+tramos.slice(0,4).map(li).join("")+'</ul>'+(tramos.length>4?'<details><summary>Ver las fechas siguientes</summary><ul>'+tramos.slice(4).map(li).join("")+'</ul></details>':'');
+  // gastos recurrentes
+  const rec=recurrentes();
+  const fila=r=>{const xs=mejores(tcs,r.fecha,r.cur),cabe=x=>{const k=monedas(x.c).includes(r.cur)?tarjeta(x.c,r.cur):null;return!k||k.disp==null||k.disp>=r.monto};
+    const m=xs.find(cabe),sin=xs[0]&&xs[0]!==m?xs[0]:null;
+    // si se puede correr la fecha: el día siguiente a un corte, dentro de los 20 días siguientes
+    let mov=null;if(m&&!r.varias)for(let i=1;i<=20;i++){const f=sumaDias(r.fecha,i),y=mejores(tcs,f,r.cur).find(cabe);if(y&&y.dias>=m.dias+10&&(!mov||y.dias>mov.y.dias))mov={f,y}}
+    return '<li>'+mz({Mercado:"compras",Salud:"feliz",Servicios:"idea",Seguros:"ahorro"}[r.cat])+'<span><b>'+esc(r.nombre)+'</b></span><span class="m">'+esc(fmt(r.monto,r.cur))+'</span>'+
+      (m?'<span class="usa">'+(r.varias?"Cada vez que pagues, hoy con ":"Págalo el <b>"+esc(d1(r.fecha))+"</b> con ")+nom(m.c)+chip(m.dias)+'</span><small>'+esc(r.cat)+' · '+(r.varias?"varias veces al mes":r.seguro?"cada mes":"visto un solo mes")+' · lo pagas a la tarjeta el '+esc(d1(m.pago))+'</small>'+
+        (mov?'<small>Si puedes esperar al '+esc(d1(mov.f))+', con '+esc(mov.y.c.nombre)+' tendrías '+mov.y.dias+' días.</small>':''):'<span class="usa">Ninguna tarjeta tiene cupo disponible para este pago.</span>')+
+      (m&&sin?'<small>'+esc(sin.c.nombre)+' daría más días, pero no le alcanza el cupo.</small>':'')+'</li>'};
+  h+='<h3>'+EST_I.rep+'Mercado, salud, servicios y seguros</h3>'+(rec.length?'<ul>'+rec.slice(0,6).map(fila).join("")+'</ul>'+(rec.length>6?'<details><summary>Ver '+(rec.length-6)+' más</summary><ul>'+rec.slice(6).map(fila).join("")+'</ul></details>':''):'<p class="vacio">Todavía no hay gastos recientes de mercado, salud, servicios o seguros.</p>');
+  const sin=EST_FOCO.filter(f=>!rec.some(r=>r.cat===f));
+  if(rec.length&&sin.length)h+='<p class="nota">Sin gastos recientes de: <b>'+sin.join(", ")+'</b>. Aparecen aquí cuando los registres (un seguro, con «seguro» o «SOAT» en la descripción).</p>';
+  h+=aviso+'<p class="nota">La fecha de cada gasto es la del día en que lo sueles registrar. A 1 cuota y pagando el total a tiempo, los bancos normalmente no cobran intereses (los avances sí): confírmalo con el tuyo.</p>';
+  box.innerHTML=h;box.querySelectorAll("details").forEach((d,i)=>d.open=!!abierto[i])}
 
 /* ASESOR — reglas sobre tus datos (no es asesoría personalizada ni garantiza resultados) */
 const usdLiquidos=()=>S.cuentas.filter(c=>!esTarjeta(c)).reduce((a,c)=>a+(monedas(c).includes("USD")?Math.max(0,pocket(c,"USD").saldo):0),0);
