@@ -353,6 +353,11 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
 .est .vacio{margin:0;color:var(--muted);font-weight:600;font-size:.86rem}
 .est .notice{margin-top:10px;font-size:.82rem}
 
+/* Columnas siempre completas, sin desplazar hacia el lado */
+.colc button.cc{min-width:0}
+@media (max-width:620px){.colc.many{gap:2px;padding-inline:0}.colc.many .cc{min-width:0;padding-inline:0;gap:5px}.colc.many .ct span{width:min(78%,44px);border-radius:8px 8px 3px 3px}
+  .colc.many .cv{font-size:.6rem;letter-spacing:-.04em}.colc.many .cn{display:block;writing-mode:vertical-rl;transform:rotate(180deg);height:92px;max-height:92px;margin:0 auto;font-size:.7rem;line-height:1.1;white-space:nowrap;text-overflow:ellipsis;hyphens:manual;overflow-wrap:normal;text-align:right}.colc.many .cp{font-size:.6rem;padding:1px 4px}.colc.many .cd{font-size:.56rem}}
+
 /* Calendario de movimientos */
 .cal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:4px 0 12px}
 .cal-nav{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -1491,7 +1496,7 @@ function renderDashboard(){
 
 /* Gráfico de columnas: items=[[nombre,valor,color,delta|null]]; tocar una columna filtra (attr). */
 function colChart(items,o){const mx=Math.max(...items.map(x=>x[1]),0)||1;
-  return '<div class="colc'+(o.an?' an':'')+(o.sel&&items.some(x=>x[0]===o.sel)?' has-sel':'')+'" role="group" aria-label="Filtrar '+o.label+' por categoría">'+items.map(([k,v,c,d])=>'<button type="button" class="cc" '+o.attr+'="'+esc(k)+'" aria-pressed="'+(o.sel===k)+'" style="--c:'+c+'" title="'+esc(k)+': '+esc(fmt(v,o.cur))+'"><div class="ct"><b class="cv num">'+esc(fmtShort(v,o.cur))+'</b><span style="--h:'+Math.max(.04,v/mx).toFixed(3)+'"></span></div><div class="cn" lang="es">'+esc(k)+'</div><div class="cp num">'+(o.tot>0?Math.round(v/o.tot*100):0)+'%</div>'+(d!=null?'<div class="cd '+(d>0?"up":"dn")+'">'+(d>0?"▲ ":"▼ ")+Math.abs(Math.round(d*100))+'%</div>':'')+'</button>').join("")+'</div>'}
+  return '<div class="colc'+(items.length>4?' many':'')+(o.an?' an':'')+(o.sel&&items.some(x=>x[0]===o.sel)?' has-sel':'')+'" role="group" aria-label="Filtrar '+o.label+' por categoría">'+items.map(([k,v,c,d])=>'<button type="button" class="cc" '+o.attr+'="'+esc(k)+'" aria-pressed="'+(o.sel===k)+'" style="--c:'+c+'" title="'+esc(k)+': '+esc(fmt(v,o.cur))+'"><div class="ct"><b class="cv num">'+esc(fmtShort(v,o.cur))+'</b><span style="--h:'+Math.max(.04,v/mx).toFixed(3)+'"></span></div><div class="cn" lang="es">'+esc(k)+'</div><div class="cp num">'+(o.tot>0?Math.round(v/o.tot*100):0)+'%</div>'+(d!=null?'<div class="cd '+(d>0?"up":"dn")+'">'+(d>0?"▲ ":"▼ ")+Math.abs(Math.round(d*100))+'%</div>':'')+'</button>').join("")+'</div>'}
 
 /* ESTRATEGIA CON TARJETAS — con qué tarjeta y en qué fecha pagar a 1 cuota para tener más días de crédito.
    Una compra hecha hasta el día de corte entra en ese extracto; desde el día siguiente pasa al otro. */
@@ -1618,9 +1623,7 @@ function renderCierre(cur,mes,t){const box=$("d-cierre");if(!box)return;
   if(ents.length){const top=ents.slice(0,8),an=S._ccA!==mes+cur;S._ccA=mes+cur;const sel=S.dsel==="cc"?S.dcat:"";
     h+='<h3>¿En qué se fue más el dinero?</h3>'+colChart(top.map(([k,v],i)=>{const av=avgCat(k),d=av>0?(v-av)/av:null;return [k,v,PAL[i%PAL.length],d!=null&&Math.abs(d)>=.1?d:null]}),{tot:t.g,cur,sel,attr:"data-gcat",an,label:"gastos"})+(top.some(([k])=>avgCat(k)>0)?'<p class="cnote">Toca una columna para ver sus gastos · ▲▼ frente a tu promedio de los 3 meses anteriores</p>':'<p class="cnote">Toca una columna para ver sus gastos</p>');
     if(sel){const ms=S.movs.filter(m=>m.tipo==="gasto"&&m.fecha&&m.fecha.slice(0,7)===mes&&(m.categoria||"Sin categoría")===sel).sort((x,y)=>y.fecha.localeCompare(x.fecha));
-      h+='<div class="ccsel"><div class="ccsel-h"><b>'+esc(sel)+'</b><span class="muted">'+ms.length+(ms.length===1?" gasto":" gastos")+' · '+esc(F(ms.reduce((a,m)=>a+(valor(m,cur)||0),0)))+'</span><button type="button" class="ghost" data-gcat="'+esc(sel)+'">Quitar filtro ✕</button></div>'+(ms.length?'<div class="mlist">'+ms.map(m=>movRow(m,true)).join("")+'</div>':'<div class="empty">Sin gastos.</div>')+'</div>'}
-    const big=S.movs.filter(m=>m.tipo==="gasto"&&m.fecha&&m.fecha.slice(0,7)===mes).map(m=>({m,v:valor(m,cur)||0})).sort((a,b)=>b.v-a.v).slice(0,3);
-    if(big.length)h+='<h3>Gastos más grandes</h3><div class="mlist">'+big.map(({m,v})=>{const c=cuenta(m.cuenta_id);return '<div class="mv gasto"><span class="ic">'+svgI("gasto")+'</span><div style="min-width:0"><div class="t">'+esc(m.categoria||"Gasto")+'</div><div class="s">'+esc(fmtDay(m.fecha,{day:"numeric",month:"short"}))+' · '+esc(c?c.nombre:"")+(m.descripcion?" · "+esc(m.descripcion):"")+'</div></div><div class="a neg">'+esc(F(v))+'</div></div>'}).join("")+'</div>'}
+      h+='<div class="ccsel"><div class="ccsel-h"><b>'+esc(sel)+'</b><span class="muted">'+ms.length+(ms.length===1?" gasto":" gastos")+' · '+esc(F(ms.reduce((a,m)=>a+(valor(m,cur)||0),0)))+'</span><button type="button" class="ghost" data-gcat="'+esc(sel)+'">Ocultar ✕</button></div>'+(ms.length?'<div class="mlist">'+ms.map(m=>movRow(m,true)).join("")+'</div>':'<div class="empty">Sin gastos.</div>')+'</div>'}}
   // sugerencias
   const sg=[],add=(k,tipo,ic,txt,det)=>sg.push(sgItem("c:"+k,tipo,ic,txt,det));
   const gm=S.movs.filter(m=>m.tipo==="gasto"&&m.fecha&&m.fecha.slice(0,7)===mes),deCat=k=>gm.filter(m=>(m.categoria||"Sin categoría")===k),catMovs=ks=>ks.map(k=>sgMovs(k,deCat(k),cur)).join("");
@@ -1651,12 +1654,12 @@ function renderIngresos(cur,mes){const delMes=m=>m.fecha&&m.fecha.slice(0,7)===m
     for(const m of ins){const k=m.categoria||"Sin categoría";ic[k]=(ic[k]||0)+(valor(m,cur)||0)}
     const rm=rendMes(mes,cur),R="Rendimientos",chip=(k,v)=>'<button type="button" class="chip" data-icat="'+esc(k)+'" aria-pressed="'+(S.icat===k)+'">'+esc(k)+' · '+esc(fmtShort(v,cur))+'</button>';
     const IPAL=["#059669","#2563EB","#F59E0B","#9333EA","#E11D48","#0891B2","#EA580C","#DB2777"],ie=Object.entries(ic).concat(rm>0||S.icat===R?[[R,rm]]:[]).sort((a,b)=>b[1]-a[1]),itot=ie.reduce((a,x)=>a+x[1],0),ian=S._ciA!==mes+cur;S._ciA=mes+cur;
-    h=ie.length?colChart(ie.slice(0,8).map(([k,v],i)=>[k,v,IPAL[i%IPAL.length],null]),{tot:itot,cur,sel:S.icat,attr:"data-icat",an:ian,label:"ingresos"})+'<p class="cnote">Toca una columna para filtrar · tócala otra vez para ver todo</p>':'';
-    if(S.icat)h+='<div class="ccsel-h"><b>'+esc(S.icat)+'</b><span class="muted"></span><button type="button" class="ghost" data-icat="'+esc(S.icat)+'">Quitar filtro ✕</button></div>';
+    h=ie.length?colChart(ie.slice(0,8).map(([k,v],i)=>[k,v,IPAL[i%IPAL.length],null]),{tot:itot,cur,sel:S.icat,attr:"data-icat",an:ian,label:"ingresos"})+'<p class="cnote">Toca una columna para ver sus registros · tócala otra vez para ocultarlos</p>':'<div class="empty">Sin ingresos este mes.</div>';
+    if(S.icat)h+='<div class="ccsel-h"><b>'+esc(S.icat)+'</b><span class="muted"></span><button type="button" class="ghost" data-icat="'+esc(S.icat)+'">Ocultar ✕</button></div>';
     if(S.icat===R){const rows=[];for(const c of ordenCuentas())for(const m of monedas(c)){const p=pocket(c,m);if(!(p.rend>0))continue;rows.push([c,m,p.porMes[mes]||0,p.rend])}
       const tm=rows.reduce((a,x)=>a+(conv(x[2],x[1],cur)||0),0),ta=rows.reduce((a,x)=>a+(conv(x[3],x[1],cur)||0),0);
       h+=rows.length?'<div class="tablewrap"><table><thead><tr><th>Cuenta</th><th class="r">En '+esc(MESES[+mes.slice(5)-1])+'</th><th class="r">A la fecha</th></tr></thead><tbody>'+rows.map(([c,m,v,a])=>'<tr><td><span class="dot" style="background:'+esc(estilo(c).solid)+'"></span>'+esc(c.nombre)+(c.moneda==="MULTI"?" · "+m:"")+'</td><td class="r num nw pos">'+esc(fmt(v,m))+'</td><td class="r num nw pos">'+esc(fmt(a,m))+'</td></tr>').join("")+'<tr><td><b>Total</b></td><td class="r num nw pos"><b>'+esc(fmt(tm,cur))+'</b></td><td class="r num nw pos"><b>'+esc(fmt(ta,cur))+'</b></td></tr></tbody></table></div>':'<div class="empty">Tus cuentas todavía no tienen rendimientos.</div>'}
-    else h+=lista(ins.filter(m=>!S.icat||(m.categoria||"Sin categoría")===S.icat))
+    else if(S.icat)h+=lista(ins.filter(m=>(m.categoria||"Sin categoría")===S.icat))
   const tot=Object.values(ic).reduce((a,v)=>a+v,0)+rm;
   $("d-ing").innerHTML='<div class="card-head"><h2 id="h-ing">Ingresos de '+esc(mesNombre(mes))+'</h2><b class="num pos" style="font-size:1.1rem">'+esc(fmt(tot,cur))+'</b></div><div class="muted" style="font-size:.8rem;font-weight:600;margin:-4px 0 10px">Entradas '+esc(fmt(tot-rm,cur))+' + rendimientos '+esc(fmt(rm,cur))+'</div>'+h}
 function renderDetalle(cur,mes,t){const box=$("d-det");if(!S.dsel||S.dsel==="cc"){box.hidden=true;return}box.hidden=false;box.dataset.k=S.dsel;let tt="",h="";
