@@ -1198,6 +1198,30 @@ function totMes(mes,cur){let i=0,g=0,n=0;const cat={},cta={};
 function patrimonio(cur){let t=0,pc=0,pu=0,tc=0;for(const c of S.cuentas)for(const m of monedas(c)){const v=conv(pocket(c,m).saldo,m,cur);if(v==null)continue;t+=v;if(esTarjeta(c)){tc+=-v;continue}if(m==="COP")pc+=v;else pu+=v}return{t,pc,pu,tc}}
 function estado(msg,kind){const e=$("estado");if(!msg){e.hidden=true;return}e.hidden=false;e.textContent=msg;e.dataset.kind=kind||"warn"}
 
+/* TRM DEL DÍA — se pide directo a la fuente oficial (datos abiertos de Superfinanciera), se renueva sola y queda copia en el aparato.
+   El historial de Google Sheets (store.trm) queda de respaldo. */
+const TRM_URL="https://www.datos.gov.co/resource/32sa-8pi3.json?$select=valor,vigenciadesde,vigenciahasta&$order=vigenciadesde%20DESC&$limit=400";
+const TRM_KEY="cjc-trm",TRM_F={base:new Map(),oficial:new Map(),dia:"",at:0};
+const hoyCol=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/Bogota"});
+function trmSumar(mapa,points){for(const p of points||[])if(Array.isArray(p)&&/^\d{4}-\d\d-\d\d/.test(p[0])&&Number(p[2])>0){const d=String(p[0]).slice(0,10);mapa.set(d,[d,String(p[1]||p[0]).slice(0,10),Number(p[2])])}}
+function trmAplicar(){const h=hoyCol(),todo=new Map([...TRM_F.base,...TRM_F.oficial]);TRM_F.dia=h;
+  // la TRM de mañana se publica por la tarde: no se usa hasta que empiece a regir
+  S.trm=[...todo.values()].filter(p=>p[0]<=h).sort((a,b)=>a[0]<b[0]?-1:1);
+  if(S.trm.length)try{localStorage.setItem(TRM_KEY,JSON.stringify(S.trm.slice(-400)))}catch(e){}
+  if(S.store){render();if(S.tab==="inicio")drawTrm()}}
+async function trmOficial(){TRM_F.at=Date.now();
+  try{const r=await fetch(TRM_URL,{cache:"no-store"});if(!r.ok)return;const f=await r.json();
+    trmSumar(TRM_F.oficial,f.map(x=>[x.vigenciadesde,x.vigenciahasta,x.valor]));trmAplicar()}catch(e){}}
+function trmArrancar(store){
+  try{trmSumar(TRM_F.base,JSON.parse(localStorage.getItem(TRM_KEY)||"[]"))}catch(e){}
+  trmAplicar();
+  const respaldo=()=>store.trm(points=>{trmSumar(TRM_F.base,points);trmAplicar()});
+  respaldo();trmOficial();
+  const revisar=()=>{if(document.visibilityState!=="visible")return;const otroDia=TRM_F.dia!==hoyCol(),l=trmLast();
+    if(otroDia){trmAplicar();if(store.name==="sheets")respaldo()}
+    if(otroDia||Date.now()-TRM_F.at>(l&&l[1]>=hoyCol()?3600000:600000))trmOficial()};
+  setInterval(revisar,300000);document.addEventListener("visibilitychange",revisar)}
+
 /* 5. VISTAS */
 const TABS=["inicio","dashboard"];
 function route(){const h=(location.hash||"").slice(1);S.tab=TABS.includes(h)?h:"inicio";
@@ -1225,7 +1249,7 @@ function renderTRM(){
   document.querySelectorAll(".ranges button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.days===S.trmDays)));
   $("rangeLabel").textContent=S.trmDays?({7:"Día a día · 7 días",30:"Último mes",90:"Últimos 3 meses",180:"Últimos 6 meses"})[S.trmDays]:"Todo el histórico";
   if(!l){$("fresh").textContent=S.store?"Sin TRM":"Cargando…";if(r)$("trmNow").innerHTML="$ "+esc(nfc(2).format(r))+"<small>COP · manual</small>";renderFx();return}
-  const d0=new Date();d0.setHours(0,0,0,0);const stale=parseDay(l[1])<new Date(d0.getTime()-864e5);
+  const stale=l[1]<hoyCol();
   $("fresh").textContent=stale?"⚠ Desactualizada":"● Al día";
   $("trmNow").innerHTML="$ "+esc(nfc(2).format(l[2]))+"<small>COP</small>";
   $("trmVig").textContent="Vigente "+(l[0]===l[1]?fmtDay(l[0],{day:"numeric",month:"short"}):fmtDay(l[0],{day:"numeric",month:"short"})+" – "+fmtDay(l[1],{day:"numeric",month:"short"}));
@@ -1530,13 +1554,13 @@ function renderEstrategia(){const box=$("d-est");if(!box)return;const todas=S.cu
 const usdLiquidos=()=>S.cuentas.filter(c=>!esTarjeta(c)).reduce((a,c)=>a+(monedas(c).includes("USD")?Math.max(0,pocket(c,"USD").saldo):0),0);
 function gastoMensualCop(){const m=hoy().slice(0,7),xs=[1,2,3].map(k=>totMes(shiftMes(m,-k),"COP").g).filter(x=>x>0);return xs.length?xs.reduce((a,x)=>a+x,0)/xs.length:0}
 function analisisFx(){const l=trmLast();if(!l||S.trm.length<20)return null;
-  const live=S.fx&&Number(S.fx.COP)>0?Number(S.fx.COP):null,cur=live||l[2],d=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+  const cur=l[2],d=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
   const win=n=>{const v=S.trm.filter(p=>p[0]>=d(n)).map(p=>p[2]);return v.length>=10?v:S.trm.map(p=>p[2])};
   const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,w=win(180),w90=win(90),w30=win(30),w7=win(7);
   const mn=Math.min(...w,cur),mx=Math.max(...w,cur),a90=avg(w90),a30=avg(w30),a7=avg(w7),pc=w.filter(x=>x<=cur).length/w.length;
   const sorted=w.slice().sort((a,b)=>a-b),p70=sorted[Math.floor(sorted.length*.7)];
   const tipo=pc>=.7&&cur>=a90*.995?"good":pc>=.4?"mid":"wait";
-  return{cur,live:!!live,mn,mx,a90,a30,a7,pc,tipo,objetivo:Math.max(a90,p70),mom:a7/a30-1}}
+  return{cur,desde:l[0],hasta:l[1],mn,mx,a90,a30,a7,pc,tipo,objetivo:Math.max(a90,p70),mom:a7/a30-1}}
 function renderFxAse(){const el=$("fx-ase"),a=analisisFx();if(!el)return;if(!a){el.hidden=true;return}
   const U=usdLiquidos(),G=gastoMensualCop(),F=v=>esc(fmt(Math.round(v),"COP")),n2=v=>nfc(2).format(v);
   const rango=a.mx-a.mn||1,pos=v=>Math.max(0,Math.min(100,(v-a.mn)/rango*100)).toFixed(1);
@@ -1552,7 +1576,7 @@ function renderFxAse(){const el=$("fx-ase"),a=analisisFx();if(!el)return;if(!a){
     steps=["<b>Cambia solo lo urgente</b> (pagos del mes"+(G>0?", unos "+F(G):"")+").","<b>Deja el resto en dólares</b>, mejor en un bolsillo con rendimiento, mientras el precio se recupera.","<b>Alerta:</b> cuando pase de $ "+esc(n2(a.objetivo))+" cambia por tramos (la tasa de referencia de tus últimos 3 meses)."]}
   const cs=S.movs.filter(m=>m.tipo==="cambio"&&m.moneda==="USD"&&m.tasa>0&&m.trm_dia>0).slice(-12),hd=cs.length?cs.reduce((x,m)=>x+(m.tasa/m.trm_dia-1),0)/cs.length*100:null;
   el.hidden=false;el.innerHTML='<div class="fxa-h"><div class="fxa-t">'+mz({good:"feliz",mid:"idea",wait:"preocupado"}[a.tipo])+'<h2 id="h-fxa">¿Cambiar dólares a pesos?</h2></div><span class="vd '+VD[1]+'">'+VD[0]+'</span></div>'+
-   '<div class="fxa-top"><div><div class="fxa-rate">$ '+esc(n2(a.cur))+'<small>COP por US$ 1</small></div><div class="fxa-sub">'+(a.live?"Mercado ahora":"TRM vigente")+' · US$ 100 = '+F(a.cur*100)+(a.cur>=a.a90?" (+"+F((a.cur-a.a90)*100)+" vs promedio)":" ("+F((a.cur-a.a90)*100)+" vs promedio)")+'</div></div>'+
+   '<div class="fxa-top"><div><div class="fxa-rate">$ '+esc(n2(a.cur))+'<small>COP por US$ 1</small></div><div class="fxa-sub">'+(a.hasta<hoyCol()?"⚠ Última TRM disponible, del "+esc(fmtDay(a.desde,{day:"numeric",month:"short"})):"TRM de hoy, "+esc(fmtDay(hoyCol(),{day:"numeric",month:"short"})))+' · US$ 100 = '+F(a.cur*100)+(a.cur>=a.a90?" (+"+F((a.cur-a.a90)*100)+" vs promedio)":" ("+F((a.cur-a.a90)*100)+" vs promedio)")+'</div></div>'+
    '<div><div class="gauge" role="img" aria-label="Posición del dólar entre el mínimo y el máximo de 6 meses"><i class="av" style="left:'+pos(a.a90)+'%" title="Promedio 3 meses"></i><i class="mk" style="left:'+pos(a.cur)+'%"></i></div><div class="gauge-l"><span>Mín. 6 m · $ '+esc(nfc(0).format(a.mn))+'</span><span>Prom. 3 m · $ '+esc(nfc(0).format(a.a90))+'</span><span>Máx. 6 m · $ '+esc(nfc(0).format(a.mx))+'</span></div></div></div>'+
    '<p class="fxa-why">'+why+'</p><ol class="fxa-steps">'+steps.map(x=>"<li><span>"+x+"</span></li>").join("")+'</ol>'+
    (hd!=null?'<p class="fxa-why" style="font-size:.82rem;color:var(--muted)">Tus últimos cambios salieron en promedio <b>'+(hd>=0?"+":"")+hd.toFixed(1)+'%</b> frente a la TRM del día: '+(hd<-1?"compara la tasa que te dan antes de confirmar.":"vas bien con la tasa que consigues.")+'</p>':'')+
@@ -2074,7 +2098,7 @@ $("lock").addEventListener("animationend",e=>{if(e.animationName==="shake")setTi
   sub("cuentas","cuentas");sub("movimientos","movs");sub("categorias","cats");sub("bolsillos","bols");
   store.config(c=>{S.config=c;render()});
   if(store.fx)store.fx(f=>{S.fx=f;render()});
-  store.trm(points=>{S.trm=(points||[]).filter(p=>Array.isArray(p)&&typeof p[2]==="number").slice().sort((a,b)=>a[0]<b[0]?-1:1);render();if(S.tab==="inicio")drawTrm()});
+  trmArrancar(store);
 })();
 })();
 </script>
