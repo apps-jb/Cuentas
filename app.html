@@ -396,6 +396,13 @@ main[data-view="dashboard"] tbody tr:hover td{background:color-mix(in srgb,var(-
   .cal{gap:3px}.cal .d{min-height:56px;padding:4px 3px;border-radius:10px}.cal .d .n{font-size:.7rem}
   .cal .d .ci,.cal .d .cg{font-size:.6rem;letter-spacing:-.03em}}
 /* Cierre del mes */
+.pdfb{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:0;border-radius:10px;padding:7px 12px;font:700 .78rem/1 inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,#312E81,#4F46E5);cursor:pointer}
+.pdfb svg{width:15px;height:15px}.pdfb:disabled{opacity:.75;cursor:progress}.pdfb.gira svg{animation:pdfgira .8s linear infinite}
+@keyframes pdfgira{to{transform:rotate(360deg)}}
+.pdfh{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(20px + env(safe-area-inset-bottom));background:rgba(15,19,36,.55)}
+.pdfh>div{width:100%;max-width:360px;border-radius:20px;padding:20px;background:var(--surface);color:var(--ink);text-align:center}
+.pdfh h2{margin:0 0 4px;font-size:1.05rem}.pdfh p{margin:0 0 14px;color:var(--muted);font-size:.86rem}
+.pdfh .f{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.pdfh .f>*{display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
 .cierre{background:linear-gradient(160deg,var(--surface) 55%,var(--brand-soft))}
 .cierre .cz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 14px}
 .cierre .cz div{border-radius:16px;padding:10px 12px;background:var(--surface-2)}
@@ -1639,7 +1646,7 @@ function renderCierre(cur,mes,t){const box=$("d-cierre");if(!box)return;
   const prev=totMes(shiftMes(mes,-1),cur),hist=[1,2,3].map(k=>totMes(shiftMes(mes,-k),cur)).filter(x=>x.i>0||x.g>0);
   const avgCat=k=>hist.length?hist.reduce((a,x)=>a+(x.cat[k]||0),0)/hist.length:0,avgG=hist.length?hist.reduce((a,x)=>a+x.g,0)/hist.length:0;
   const net=t.i-t.g,tasa=t.i>0?net/t.i:null,proyOk=enCurso&&dt>=7,proy=proyOk?t.g/dt*dm:t.g,F=v=>fmt(v,cur),pct=v=>Math.round(v*100)+"%";
-  const head='<div class="card-head"><h2 id="h-cierre">'+(enCurso?"Cierre de "+esc(mesNombre(mes))+" (en curso)":"Cierre de "+esc(mesNombre(mes)))+'</h2><span class="muted" style="font-size:.8rem;font-weight:600">'+(enCurso?"Día "+dt+" de "+dm:"Mes cerrado")+'</span></div>';
+  const head='<div class="card-head"><h2 id="h-cierre">'+(enCurso?"Cierre de "+esc(mesNombre(mes))+" (en curso)":"Cierre de "+esc(mesNombre(mes)))+'</h2><span class="muted" style="font-size:.8rem;font-weight:600">'+(enCurso?"Día "+dt+" de "+dm:"Mes cerrado")+'</span>'+(!futuro&&(t.i||t.g)?pdfBoton():"")+'</div>';
   if(futuro||(!t.i&&!t.g)){$("d-sug").hidden=true;box.innerHTML=head+'<div class="empty">'+mz("dormido")+(futuro?"Este mes todavía no empieza.":"No hay ingresos ni gastos en "+esc(mesNombre(mes))+".")+'</div>';return}
   let h=head+'<div class="cz"><div><span>Recibido</span><b class="pos">'+esc(F(t.i))+'</b></div><div><span>Gastado</span><b class="neg">'+esc(F(t.g))+'</b></div><div><span>Ahorro</span><b class="'+(net>=0?"pos":"neg")+'">'+esc(F(net))+'</b></div><div><span>'+(proyOk?"Gasto proyectado al cierre":"Gasto promedio por día")+'</span><b>'+esc(proyOk?F(proy):F(t.g/dt))+'</b></div></div>';
   // en qué se va más
@@ -1721,6 +1728,110 @@ function modoEdicion(){const ed=!!S.editMov;$("m-cancel").hidden=!S.accion;$("h-
 function pintarOjo(){const b=$("btn-ver");if(!b)return;b.innerHTML=OJO(!S.ver);b.setAttribute("aria-pressed",String(!!S.ver));b.setAttribute("aria-label",S.ver?"Ocultar saldos":"Mostrar saldos");b.title=S.ver?"Ocultar saldos":"Mostrar saldos"}
 function cerrarForm(keepFecha){const f=$("m-fecha").value;S.editMov=null;S.accion="";S.cat="";["m-monto","m-desc","m-recibe","m-tasa"].forEach(id=>$(id).value="");$("m-origen").value="";$("m-destino").value="";$("cat-in").hidden=true;$("m-fecha").value=keepFecha&&f?f:hoy();fillSelects();modoEdicion();hintMonto()}
 function salirEdicion(){cerrarForm(false)}
+
+/* PDF DEL CIERRE — se arma aquí mismo (sin servicios de afuera): resumen, en qué se fue la plata y la tabla contable del mes. */
+const ICO_PDF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M12 12v6M9 15l3 3 3-3"/></svg>';
+let pdfOcupado=false,pdfEspera=null;
+const pdfBoton=()=>'<button type="button" class="pdfb'+(pdfOcupado?" gira":"")+'" id="pdf-btn"'+(pdfOcupado?" disabled":"")+'>'+(pdfOcupado?ICO_GIRA+"Generando…":ICO_PDF+"PDF del mes")+'</button>';
+// Documento A4 mínimo: texto Helvetica, rectángulos y una imagen. Coordenadas desde arriba.
+function pdfDoc(){const W=595.28,H=841.89,pags=[];let o=null,img=null;
+  const cx=document.createElement("canvas").getContext("2d");
+  const raros={"€":128,"…":133,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151};
+  const limpio=s=>String(s??"").replace(/−/g,"-").replace(/→/g,">").replace(/[\u00a0\u202f\s]+/g," ").split("").map(c=>raros[c]?String.fromCharCode(raros[c]):c.charCodeAt(0)<256?c:"").join("");
+  const ancho=(s,t,b)=>{cx.font=(b?"bold ":"")+"100px Helvetica, Arial, 'Liberation Sans', sans-serif";return cx.measureText(String(s).replace(/−/g,"-")).width*t/100};
+  const rgb=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(" ");
+  const n=v=>v.toFixed(2);
+  return{W,H,ancho,
+    pagina(){o=[];pags.push(o)},
+    rect(x,y,w,h,c,r){if(w<=0)return;const Y=H-y-h;if(!r){o.push(rgb(c)+" rg "+n(x)+" "+n(Y)+" "+n(w)+" "+n(h)+" re f");return}
+      r=Math.min(r,w/2,h/2);const k=r*.4477,x2=x+w,y2=Y+h;
+      o.push(rgb(c)+" rg "+n(x+r)+" "+n(Y)+" m "+n(x2-r)+" "+n(Y)+" l "+n(x2-k)+" "+n(Y)+" "+n(x2)+" "+n(Y+k)+" "+n(x2)+" "+n(Y+r)+" c "+n(x2)+" "+n(y2-r)+" l "+n(x2)+" "+n(y2-k)+" "+n(x2-k)+" "+n(y2)+" "+n(x2-r)+" "+n(y2)+" c "+n(x+r)+" "+n(y2)+" l "+n(x+k)+" "+n(y2)+" "+n(x)+" "+n(y2-k)+" "+n(x)+" "+n(y2-r)+" c "+n(x)+" "+n(Y+r)+" l "+n(x)+" "+n(Y+k)+" "+n(x+k)+" "+n(Y)+" "+n(x+r)+" "+n(Y)+" c f")},
+    // a: "l" izquierda, "r" derecha, "c" centro
+    texto(s,x,y,t,c,b,a){if(a==="r")x-=ancho(s,t,b);else if(a==="c")x-=ancho(s,t,b)/2;
+      o.push("BT /"+(b?"F2":"F1")+" "+t+" Tf "+rgb(c)+" rg "+n(x)+" "+n(H-y)+" Td ("+limpio(s).replace(/[\\()]/g,"\\$&")+") Tj ET")},
+    imagen(jpg,px){img={jpg,px}},
+    poner(x,y,l){if(img)o.push("q "+n(l)+" 0 0 "+n(l)+" "+n(x)+" "+n(H-y-l)+" cm /Im Do Q")},
+    cada(fn){pags.forEach((p,i)=>{o=p;fn(i+1,pags.length)})},
+    bytes(){const objs=[],add=s=>objs.push(s);
+      add("<</Type/Catalog/Pages 2 0 R>>");add("");
+      for(const f of ["Helvetica","Helvetica-Bold"])add("<</Type/Font/Subtype/Type1/BaseFont/"+f+"/Encoding/WinAnsiEncoding>>");
+      let xo="";if(img){add("<</Type/XObject/Subtype/Image/Width "+img.px+"/Height "+img.px+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+img.jpg.length+">>\nstream\n"+img.jpg+"\nendstream");xo="/XObject<</Im "+objs.length+" 0 R>>"}
+      const kids=pags.map(p=>{const c=p.join("\n");add("<</Length "+c.length+">>\nstream\n"+c+"\nendstream");add("<</Type/Page/Parent 2 0 R/MediaBox[0 0 "+W+" "+H+"]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>"+xo+">>/Contents "+objs.length+" 0 R>>");return objs.length+" 0 R"});
+      objs[1]="<</Type/Pages/Kids["+kids.join(" ")+"]/Count "+kids.length+">>";
+      let s="%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";const pos=objs.map((b,i)=>{const p=s.length;s+=(i+1)+" 0 obj\n"+b+"\nendobj\n";return p});
+      const x=s.length;s+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+pos.map(p=>String(p).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size "+(objs.length+1)+"/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF";
+      return Uint8Array.from(s,c=>c.charCodeAt(0)&255)}}}
+// Mozart en el encabezado: el sticker del calendario pasado a JPG. Si el teléfono no deja, el PDF sale sin él.
+function pdfLogo(fondo){return new Promise(ok=>{const u=/url\("(data:[^"]+)"/.exec(getComputedStyle(document.documentElement).getPropertyValue("--mz-calendario"));if(!u)return ok(null);
+  const im=new Image(),t=setTimeout(()=>ok(null),2500);
+  im.onload=()=>{clearTimeout(t);try{const c=document.createElement("canvas");c.width=c.height=240;const g=c.getContext("2d");g.fillStyle=fondo;g.fillRect(0,0,240,240);g.drawImage(im,2,0,235,240);ok(atob(c.toDataURL("image/jpeg",.9).split(",")[1]))}catch(e){ok(null)}};
+  im.onerror=()=>{clearTimeout(t);ok(null)};im.src=u[1]})}
+async function armarPdf(mes,cur){
+  const d=pdfDoc(),M=36,ANCHO=d.W-2*M,INK="#111528",GRIS="#646B82",LINEA="#E3E6F0",SUAVE="#F6F7FC",VERDE="#047857",ROJO="#BE123C",MARCA="#312E81";
+  const F=v=>v==null?"—":fmt(v,cur),pct=(a,b)=>b>0?Math.round(a/b*100)+"%":"—";
+  const t=totMes(mes,cur),antes=shiftMes(mes,-1),p=totMes(antes,cur),net=t.i-t.g,enCurso=mes===hoy().slice(0,7);
+  const logo=await pdfLogo(MARCA);if(logo)d.imagen(logo,240);
+  d.pagina();let y;
+  d.rect(M,M,ANCHO,78,MARCA,14);
+  d.texto("Mo",M+18,M+30,17,"#FFFFFF",1);let x=M+18+d.ancho("Mo",17,1);d.texto("$",x,M+30,17,"#F6C945",1);x+=d.ancho("$",17,1);d.texto("art",x,M+30,17,"#FFFFFF",1);
+  d.texto("Cierre de "+mesNombre(mes),M+18,M+52,19,"#FFFFFF",1);
+  d.texto((enCurso?"Mes en curso, con datos hasta el ":"Mes cerrado. Generado el ")+fmtDay(hoy())+" · Valores en "+cur,M+18,M+66,8.5,"#C9D0FF");
+  d.poner(M+ANCHO-74,M+9,60);
+  y=M+92;
+  const cajas=[["Recibido",F(t.i),"#047857"],["Gastado",F(t.g),"#BE123C"],["Ahorro",F(net),"#3730A3"],["% ahorrado",t.i>0?Math.round(net/t.i*100)+"%":"—","#B45309"]],cw=(ANCHO-24)/4;
+  cajas.forEach(([k,v,c],i)=>{const bx=M+i*(cw+8);d.rect(bx,y,cw,48,c,10);d.texto(k,bx+10,y+17,8,"#FFFFFF");let s=13;while(s>7&&d.ancho(v,s,1)>cw-16)s-=.5;d.texto(v,bx+10,y+36,s,"#FFFFFF",1)});
+  y+=64;
+  if(p.g>0){const dif=t.g-p.g;d.texto("Frente a "+mesNombre(antes)+": gastaste "+F(Math.abs(dif))+(dif>=0?" más":" menos")+" ("+(dif>=0?"+":"-")+Math.abs(Math.round(dif/p.g*100))+"%).",M,y,9,GRIS);y+=10}
+  const FIN=d.H-48;
+  const partir=(s,w,tam,b)=>{const out=[];let l="";for(let pal of String(s).split(/\s+/).filter(Boolean)){
+      while(d.ancho(pal,tam,b)>w){let i=pal.length-1;while(i>1&&d.ancho(pal.slice(0,i),tam,b)>w)i--;if(l){out.push(l);l=""}out.push(pal.slice(0,i));pal=pal.slice(i)}
+      const q=l?l+" "+pal:pal;if(d.ancho(q,tam,b)>w){out.push(l);l=pal}else l=q}
+    if(l)out.push(l);return out.length?out:[""]};
+  // cols: [título, ancho, alineación]. filas: {c:[celdas], col:{i:color}, b:negrita, punto:color}
+  function tabla(nombre,cols,filas){const T=8;
+    const cab=()=>{d.rect(M,y,ANCHO,17,MARCA,5);let x=M;cols.forEach(([h,w,a])=>{d.texto(h,a==="r"?x+w-5:x+5,y+11.5,7.5,"#FFFFFF",1,a);x+=w});y+=17};
+    const encabezar=cont=>{d.texto(nombre+(cont?" (continúa)":""),M,y+11,11.5,INK,1);y+=19;cab()};
+    y+=16;if(y+70>FIN){d.pagina();y=M}encabezar();
+    filas.forEach((f,n)=>{const lin=f.c.map((v,i)=>cols[i][2]==="r"?[String(v)]:partir(v,cols[i][1]-10-(i===0&&f.punto?9:0),T,f.b)),alto=Math.max(...lin.map(l=>l.length))*10+7;
+      if(y+alto>FIN){d.pagina();y=M;encabezar(true)}
+      if(f.b)d.rect(M,y,ANCHO,alto,"#ECEBFF");else if(n%2)d.rect(M,y,ANCHO,alto,SUAVE);
+      let x=M;lin.forEach((l,i)=>{const[,w,a]=cols[i];if(i===0&&f.punto)d.rect(x+5,y+6,5,5,f.punto,2.5);
+        l.forEach((s,j)=>{let tam=T;if(a==="r")while(tam>5.5&&d.ancho(s,tam,f.b)>w-6)tam-=.25;d.texto(s,a==="r"?x+w-5:x+5+(i===0&&f.punto?9:0),y+11.5+j*10,tam,(f.col&&f.col[i])||INK,f.b,a)});x+=w});
+      y+=alto;d.rect(M,y-.5,ANCHO,.5,LINEA)})}
+  const delMes=S.movs.filter(m=>m.fecha&&m.fecha.slice(0,7)===mes).sort((a,b)=>a.fecha.localeCompare(b.fecha)||String(a.creado_en||"").localeCompare(String(b.creado_en||"")));
+  const nomCta=(id,bid)=>{const c=cuenta(id),b=bid&&bolsillo(bid);return(c?c.nombre:"cuenta eliminada")+(b?" ("+b.nombre+")":"")};
+  const ents=Object.entries(t.cat).sort((a,b)=>b[1]-a[1]);
+  if(ents.length)tabla("¿En qué se fue el dinero?",[["Concepto",165],["Gastos",48,"r"],["Valor",95,"r"],["% del total",60,"r"],["Mes anterior",95,"r"],["Cambio",ANCHO-463,"r"]],
+    ents.map(([k,v],i)=>{const a=p.cat[k]||0,c=a>0?Math.round((v-a)/a*100):null;return{punto:PAL[i%PAL.length],c:[k,delMes.filter(m=>m.tipo==="gasto"&&(m.categoria||"Sin categoría")===k).length,F(v),pct(v,t.g),a?F(a):"—",c==null?"Nuevo":(c>0?"+":"")+c+"%"],col:{5:c==null?GRIS:c>0?ROJO:VERDE}}})
+      .concat([{b:1,c:["Total gastos",t.n,F(t.g),"100%",p.g?F(p.g):"—",p.g>0?(t.g>p.g?"+":"")+Math.round((t.g-p.g)/p.g*100)+"%":"—"]}]));
+  const ctas=Object.entries(t.cta).sort((a,b)=>b[1].v-a[1].v);
+  if(ctas.length)tabla("¿Con qué se pagó?",[["Cuenta o tarjeta",280],["Gastos",60,"r"],["Valor",110,"r"],["% del total",ANCHO-450,"r"]],ctas.map(([id,a])=>({c:[nomCta(id),a.n,F(a.v),pct(a.v,t.g)]})));
+  const filas=delMes.filter(m=>m.tipo==="ingreso"||m.tipo==="gasto").map(m=>{const v=valor(m,cur),ent=m.tipo==="ingreso",mon=m.moneda||"COP";
+    return{c:[+m.fecha.slice(8)+" "+MESES[+mes.slice(5)-1],m.categoria||"Sin categoría",(m.descripcion||"")+(mon!==cur?" ("+fmt(Number(m.monto),mon)+")":""),nomCta(m.cuenta_id,m.bolsillo_id),ent?F(v):"",ent?"":F(v)],col:{4:VERDE,5:ROJO}}});
+  if(t.r>0)filas.push({c:[enCurso?"A hoy":"Mes","Rendimientos","Intereses de tus cuentas","Varias",F(t.r),""],col:{4:VERDE}});
+  if(filas.length)tabla("Tabla contable del mes",[["Fecha",40],["Concepto",80],["Detalle",145],["Cuenta",92],["Entrada",83,"r"],["Salida",ANCHO-440,"r"]],
+    filas.concat([{b:1,c:["","Totales","","",F(t.i),F(t.g)],col:{4:VERDE,5:ROJO}},{b:1,c:["","Saldo del mes","Entradas menos salidas","",F(net),""],col:{4:net>=0?VERDE:ROJO}}]));
+  const otros=delMes.filter(m=>m.tipo!=="ingreso"&&m.tipo!=="gasto");
+  if(otros.length)tabla("Traslados, cambios y pagos de tarjeta",[["Fecha",40],["Movimiento",100],["De y para",248],["Valor",ANCHO-388,"r"]],otros.map(m=>{const mon=m.moneda||"COP";
+    return{c:[+m.fecha.slice(8)+" "+MESES[+mes.slice(5)-1],m.tipo==="cambio"?"Cambio a "+(m.moneda_destino||"COP"):m.tipo==="pago"?"Pago de tarjeta":"Transferencia",nomCta(m.cuenta_id,m.bolsillo_id)+(m.cuenta_destino_id?" → "+nomCta(m.cuenta_destino_id,m.bolsillo_destino_id):"")+(m.descripcion?" · "+m.descripcion:""),fmt(Number(m.monto),mon)+(m.tipo==="cambio"&&m.monto_destino!=null?" → "+fmt(m.monto_destino,m.moneda_destino||"COP"):"")]}}));
+  if(otros.length){if(y+20>FIN){d.pagina();y=M}d.texto("Los traslados, cambios y pagos de tarjeta solo mueven tu plata: no cuentan como gasto.",M,y+14,8,GRIS)}
+  d.cada((i,n)=>{d.texto("Mo$art · Cierre de "+mesNombre(mes),M,d.H-24,7.5,GRIS);d.texto("Página "+i+" de "+n,M+ANCHO,d.H-24,7.5,GRIS,0,"r")});
+  return{bytes:d.bytes(),nombre:"Mosart-cierre-"+mes+".pdf",titulo:"Cierre de "+mesNombre(mes).toLowerCase()}}
+// Compartir: dentro de Mo$art instalada lo hace la página de afuera (el iPhone lo permite allí); abierta directo, se hace aquí.
+function pdfPanel(r){const viejo=$("pdf-h");if(viejo)viejo.remove();
+  const file=new File([r.bytes],r.nombre,{type:"application/pdf"}),url=URL.createObjectURL(file),puede=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  const e=document.createElement("div");e.id="pdf-h";e.className="pdfh";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");
+  e.innerHTML='<div><h2>Tu PDF está listo</h2><p>'+esc(r.titulo)+'</p><div class="f">'+(puede?'<button type="button" class="pdfb" data-s>'+ICO_PDF+'Compartir</button>':'')+'<a class="pdfb" download="'+esc(r.nombre)+'" target="_blank" href="'+url+'">'+ICO_PDF+'Descargar</a><button type="button" class="ghost" data-x>Cerrar</button></div></div>';
+  const cerrar=()=>{e.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)};
+  e.addEventListener("click",ev=>{if(ev.target===e||ev.target.closest("[data-x]"))cerrar();else if(ev.target.closest("[data-s]"))navigator.share({files:[file],title:r.titulo}).then(cerrar,()=>{})});
+  document.body.appendChild(e)}
+async function pdfCierre(){if(pdfOcupado)return;pdfOcupado=true;renderDashboard();
+  try{await new Promise(ok=>setTimeout(ok,60));const r=await armarPdf(S.dmes,S.dcur);
+    if(L.marco){pdfEspera=setTimeout(()=>pdfPanel(r),1500);afuera({cjc:"pdf",nombre:r.nombre,titulo:r.titulo,datos:r.bytes.buffer})}else pdfPanel(r)}
+  catch(e){console.error(e);estado("No se pudo crear el PDF. Intenta de nuevo.")}
+  pdfOcupado=false;renderDashboard()}
+document.addEventListener("click",e=>{if(e.target.closest("#pdf-btn"))pdfCierre()});
+window.addEventListener("message",e=>{if(e.source===window.top&&e.origin===new URL(PAGINA).origin&&e.data&&e.data.cjc==="pdf-ok")clearTimeout(pdfEspera)});
 
 /* 7. EVENTOS */
 // Al salir de un campo de cifra lo deja en formato colombiano: 1234567,5 → 1.234.567,5

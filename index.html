@@ -31,6 +31,13 @@
   #bio-h h2 { margin: 10px 0 6px; font-size: 20px; } #bio-h p { margin: 0 0 14px; } #bio-e { color: var(--error); font-size: 14px; } #bio-e:empty { display: none; }
   #bio-h button { width: 100%; min-height: 46px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; background: #4F46E5; color: #fff; } #bio-h button + button { margin-top: 8px; background: var(--suave); color: var(--texto); }
   #bio-h button:disabled { opacity: .6; }
+  #pdf-h { display: none; position: fixed; z-index: 6; inset: 0; background: rgba(15,19,36,.55); align-items: flex-end; justify-content: center; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texto); }
+  #pdf-h > div { background: var(--hoja); border-radius: 20px; padding: 20px; width: 100%; max-width: 340px; text-align: center; }
+  #pdf-h h2 { margin: 8px 0 2px; font-size: 19px; } #pdf-h p { margin: 0 0 14px; }
+  #pdf-h .pdf-f { display: flex; gap: 8px; justify-content: center; }
+  #pdf-h button, #pdf-h a { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 10px 12px; border: 0; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 700; text-decoration: none; background: var(--suave); color: var(--texto); }
+  #pdf-h svg { width: 15px; height: 15px; }
+  #pdf-h #pdf-s { background: #4F46E5; color: #fff; } #pdf-h #pdf-s[hidden] { display: none; }
 </style>
 <script>
 /* Tema elegido en Ajustes (claro, oscuro o automático). Se guarda en esta página porque el iPhone puede borrar lo que la app guarda dentro del marco. */
@@ -56,6 +63,9 @@
 <div id="bio-h" role="dialog" aria-modal="true" aria-labelledby="bio-t"><div><img src="icon-192.png?v=2" alt="" width="64" height="64"><h2 id="bio-t">Activar Face ID / huella</h2>
 <p>Tu teléfono te pedirá guardar una llave de acceso para esta app. Acéptala y desde ahora podrás entrar sin escribir el PIN en este aparato.</p><p id="bio-e" role="alert"></p>
 <button id="bio-si" type="button">Continuar</button><button id="bio-no" type="button">Cancelar</button></div></div>
+
+<div id="pdf-h" role="dialog" aria-modal="true" aria-labelledby="pdf-t"><div><img src="icon-192.png?v=2" alt="" width="64" height="64"><h2 id="pdf-t">Tu PDF está listo</h2>
+<p id="pdf-n"></p><div class="pdf-f"><button id="pdf-s" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Compartir</button><a id="pdf-d" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4M5 21h14"/></svg>Descargar</a><button id="pdf-x" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Cerrar</button></div></div></div>
 
 <!-- Muestra la app de Apps Script a pantalla completa (sin el aviso de Google) y la deja instalar como app.
      Cambia SOLO la línea APP: la URL de tu implementación (la que termina en /exec). La clave NUNCA va aquí: va en tu link (?k=…). -->
@@ -129,6 +139,20 @@
   });
   document.getElementById('bio-no').addEventListener('click', function () { bioH.style.display = 'none'; });
 
+  /* PDF del cierre: la app lo arma y esta página lo comparte (el iPhone no deja hacerlo dentro del marco de Google) */
+  var pdfH = document.getElementById('pdf-h'), pdfS = document.getElementById('pdf-s'), pdfD = document.getElementById('pdf-d'), pdfF = null, pdfU = '', pdfT = '';
+  function pdfAbrir(d) {
+    var nom = String(d.nombre || '').replace(/[^A-Za-z0-9._-]/g, '') || 'Mosart-cierre.pdf';
+    pdfF = new File([d.datos], nom, { type: 'application/pdf' }); pdfT = String(d.titulo || 'Cierre del mes').slice(0, 60);
+    if (pdfU) URL.revokeObjectURL(pdfU);
+    pdfU = URL.createObjectURL(pdfF); pdfD.href = pdfU; pdfD.download = nom;
+    document.getElementById('pdf-n').textContent = pdfT;
+    pdfS.hidden = !(navigator.canShare && navigator.canShare({ files: [pdfF] }));
+    pdfH.style.display = 'flex';
+  }
+  pdfS.addEventListener('click', function () { navigator.share({ files: [pdfF], title: pdfT }).then(function () { pdfH.style.display = 'none'; }, function () {}); });
+  document.getElementById('pdf-x').addEventListener('click', function () { pdfH.style.display = 'none'; });
+
   var msg = document.getElementById('msg'), msgT = document.getElementById('msg-t'), fr = null;
   function aviso(t) { msgT.innerHTML = t; msg.style.display = 'flex'; if (fr) { fr.remove(); fr = null; } bioB.style.display = bioH.style.display = 'none'; }
   function abrir() {
@@ -148,6 +172,7 @@
     if (d.cjc === 'quien?') { app = e.source; appO = e.origin; bioEstado(); }
     if (d.cjc === 'bio-boton') { bioB.style.display = d.ver === true && bioLeer() ? 'inline-flex' : 'none'; return; }
     if (d.cjc === 'bio-crear' && persona(d.u)) { bioPara = d.u; bioE.textContent = ''; bioH.style.display = 'flex'; return; }
+    if (d.cjc === 'pdf' && d.datos instanceof ArrayBuffer) { pdfAbrir(d); if (e.source) e.source.postMessage({ cjc: 'pdf-ok' }, e.origin); return; }
     if (d.cjc === 'bio-quitar') { try { localStorage.removeItem(KEYB); } catch (x) {} bioB.style.display = 'none'; bioEstado(); return; }
     /* la app pregunta de quién es este link */
     if (d.cjc === 'quien?') { if (u && e.source) e.source.postMessage({ cjc: 'quien', u: u }, e.origin); return; }
